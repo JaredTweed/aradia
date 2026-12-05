@@ -9,7 +9,6 @@ import 'dart:io';
 import 'package:aradia/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'chapter_selection_dialog.dart';
 import 'package:aradia/resources/models/audiobook.dart';
 import 'package:aradia/resources/models/audiobook_file.dart';
@@ -292,41 +291,21 @@ class _DownloadButtonState extends State<DownloadButton> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isDownloading) {
-      return GestureDetector(
-        onTap: () => context.push('/download'),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            SizedBox(
-              width: 50,
-              height: 50,
-              child: CircularProgressIndicator(
-                value: _progress,
-                color: Theme.of(context).colorScheme.onPrimaryContainer,
-                strokeWidth: 3,
-              ),
-            ),
-            Text(
-              '${(_progress * 100).toInt()}%',
-              style: GoogleFonts.lato(
-                color: Theme.of(context).colorScheme.onPrimaryContainer,
-                fontSize: 12,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return IconButton(
-      tooltip: 'Manage chapter downloads',
-      onPressed: _openChapterManager,
-      icon: Icon(
-        Icons.download,
-        size: 32,
-        color: Theme.of(context).colorScheme.onPrimaryContainer,
-      ),
+    final progress = _progress.clamp(0.0, 1.0);
+    return FilledButton.tonalIcon(
+      onPressed: _isDownloading
+          ? () => context.push('/download')
+          : _openChapterManager,
+      icon: _isDownloading
+          ? SizedBox.square(
+              dimension: 18,
+              child: CircularProgressIndicator(value: progress, strokeWidth: 2))
+          : Icon(_isDownloaded ? Icons.download_done : Icons.download_outlined),
+      label: Text(_isDownloading
+          ? 'Downloading ${(progress * 100).round()}%'
+          : _isDownloaded
+              ? 'Manage offline chapters'
+              : 'Download chapters'),
     );
   }
 }

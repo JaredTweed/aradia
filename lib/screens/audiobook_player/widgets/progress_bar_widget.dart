@@ -6,6 +6,13 @@ class ProgressBarWidget extends StatelessWidget {
   final MyAudioHandler audioHandler;
   const ProgressBarWidget({super.key, required this.audioHandler});
 
+  String _clock(Duration duration) {
+    final minutes = duration.inMinutes;
+    final seconds = (duration.inSeconds % 60).toString().padLeft(2, '0');
+    if (duration.inHours == 0) return '$minutes:$seconds';
+    return '${duration.inHours}:${(minutes % 60).toString().padLeft(2, '0')}:$seconds';
+  }
+
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<PositionData>(
@@ -28,16 +35,19 @@ class ProgressBarWidget extends StatelessWidget {
               thumbColor: colors.primary,
               baseBarColor: colors.surfaceContainerHighest,
               bufferedBarColor: colors.primary.withValues(alpha: 0.3),
+              timeLabelLocation: TimeLabelLocation.none,
               progress: position,
               buffered: buffered,
               total: totalDuration,
-              onSeek: (duration) {
-                audioHandler.seek(duration);
-              },
+              onSeek: totalDuration > Duration.zero ? audioHandler.seek : null,
             ),
-            Text(
-              'Remaining: ${remainingTime.inHours > 0 ? '${remainingTime.inHours}h ${remainingTime.inMinutes % 60}m' : '${remainingTime.inMinutes}m ${remainingTime.inSeconds % 60}s'}',
-              style: const TextStyle(fontSize: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(_clock(position)),
+                Text('−${_clock(remainingTime)}',
+                    semanticsLabel: '${_clock(remainingTime)} left in chapter'),
+              ],
             ),
           ],
         );

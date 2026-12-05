@@ -15,6 +15,7 @@ class DownloadManager {
   final FileDownloader _downloader = FileDownloader();
   final Box<dynamic> downloadStatusBox = Hive.box('download_status_box');
   final Map<String, bool> _activeDownloads = {};
+  final Set<String> _deletingDownloads = {};
   final Map<String, DownloadTask> _currentTasks = {};
 
   Future<bool> checkAndRequestPermissions() =>
@@ -27,7 +28,11 @@ class DownloadManager {
     Function(double) onProgressUpdate,
     Function(bool) onCompleted,
   ) async {
-    if (_activeDownloads.containsKey(audiobookId)) return;
+    if (_activeDownloads.containsKey(audiobookId) ||
+        _deletingDownloads.contains(audiobookId)) {
+      onCompleted(false);
+      return;
+    }
     _activeDownloads[audiobookId] = true;
     double progress = 0;
     bool completed = false;
@@ -173,28 +178,28 @@ class DownloadManager {
     onCompleted(completed);
   }
 
-  Future<void> _cleanupPartialDownload(String audiobookId) async {
+  Future<void> deleteDownloads(String audiobookId) async {
+    if (_activeDownloads.containsKey(audiobookId)) {
+      throw StateError(
+          'Cancel the active download before removing its chapters.');
+    }
+    if (!_deletingDownloads.add(audiobookId)) return;
     try {
       final baseDir = await getExternalStorageDirectory();
-      if (baseDir == null) return;
+      if (baseDir == null) throw StateError('Download storage is unavailable.');
       final directory = Directory('${baseDir.path}/downloads/$audiobookId');
-      if (await directory.exists()) {
-        await directory.delete(recursive: true);
-      }
-    } catch (e) {
-      AppLogger.debug('Download cleanup error: $e');
+      if (await directory.exists()) await directory.delete(recursive: true);
+      await downloadStatusBox.delete('status_$audiobookId');
+    } finally {
+      _deletingDownloads.remove(audiobookId);
     }
   }
 
   Future<void> cancelDownload(String audiobookId) async {
-    if (_activeDownloads.containsKey(audiobookId)) {
-      _activeDownloads[audiobookId] = false;
-      final task = _currentTasks[audiobookId];
-      if (task != null) await _downloader.cancelTaskWithId(task.taskId);
-    } else {
-      await _cleanupPartialDownload(audiobookId);
-      await downloadStatusBox.delete('status_$audiobookId');
-    }
+    if (!_activeDownloads.containsKey(audiobookId)) return;
+    _activeDownloads[audiobookId] = false;
+    final task = _currentTasks[audiobookId];
+    if (task != null) await _downloader.cancelTaskWithId(task.taskId);
   }
 
   bool isDownloading(String audiobookId) {

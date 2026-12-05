@@ -72,9 +72,9 @@ class _DownloadsPageState extends State<DownloadsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Delete "$title"?', style: GoogleFonts.lato()),
+        title: Text('Remove downloads for "$title"?'),
         content: const Text(
-          'This will remove the downloaded files from your device.',
+          'This removes the offline chapters and keeps your listening progress.',
         ),
         actions: [
           TextButton(
@@ -92,15 +92,18 @@ class _DownloadsPageState extends State<DownloadsPage> {
       ),
     );
 
-    if (confirmed == true) {
-      await _downloadManager.cancelDownload(
-        audiobookId,
-      ); // This handles cleanup and Hive
-      if (mounted) {
-        ScaffoldMessenger.of(
-          this.context,
-        ).showSnackBar(SnackBar(content: Text('"$title" has been deleted.')));
-      }
+    if (confirmed != true || !mounted) return;
+    try {
+      await _downloadManager.deleteDownloads(audiobookId);
+      if (!mounted) return;
+      ScaffoldMessenger.of(this.context).showSnackBar(
+        const SnackBar(content: Text('Offline chapters removed.')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(this.context).showSnackBar(
+        SnackBar(content: Text('Could not remove downloads: $error')),
+      );
     }
   }
 
@@ -122,9 +125,9 @@ class _DownloadsPageState extends State<DownloadsPage> {
           final DateTime? dateB = b['downloadDate'] != null
               ? DateTime.tryParse(b['downloadDate'])
               : null;
-          if (dateA != null && dateB != null) {
-            return dateB.compareTo(dateA); // Newest first
-          }
+          if (dateA != null && dateB != null) return dateB.compareTo(dateA);
+          if (dateA != null) return -1;
+          if (dateB != null) return 1;
           return (a['audiobookTitle'] as String? ?? "").compareTo(
             b['audiobookTitle'] as String? ?? "",
           );

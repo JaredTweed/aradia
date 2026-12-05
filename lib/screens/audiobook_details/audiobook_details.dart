@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hive/hive.dart';
-import 'package:ionicons/ionicons.dart';
 import 'package:aradia/resources/designs/app_circular_progress_indicator.dart';
 import 'package:aradia/resources/models/audiobook.dart';
 import 'package:aradia/resources/models/audiobook_file.dart';
@@ -198,97 +197,63 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
                         size: 20,
                       ),
                     const SizedBox(height: 10),
-                    Card(
-                      color: Theme.of(context).colorScheme.primaryContainer,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            // Improved by Nadia
-                            if (!widget.isLocal)
-                              DownloadButton(
-                                audiobook: widget.audiobook,
-                                audiobookFiles:
-                                    state.catalogue ?? state.audiobookFiles,
-                                onChanged: () => _audiobookDetailsBloc.add(
-                                    FetchAudiobookDetails(widget.audiobook.id,
-                                        widget.isDownload, false)),
-                              ),
-                            if (!widget.isLocal)
-                              Container(
-                                height: 40,
-                                width: 1,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onPrimaryContainer
-                                    .withValues(alpha: 0.2),
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 8),
-                              ),
-                            // Imporved by Nadia
-                            SizedBox(
-                              width: 60,
-                              height: 60,
-                              child: Center(
-                                child: IconButton(
-                                  padding: EdgeInsets.zero,
-                                  onPressed: state.audiobookFiles.isEmpty
-                                      ? null
-                                      : () async {
-                                          final history = historyOfAudiobook
-                                                  .isAudiobookInHistory(
-                                                      widget.audiobook.id)
-                                              ? historyOfAudiobook
-                                                  .getHistoryOfAudiobookItem(
-                                                      widget.audiobook.id)
-                                              : null;
-                                          try {
-                                            final resumeIndex =
-                                                history?.indexIn(
-                                                        state.audiobookFiles) ??
-                                                    -1;
-                                            await audioHandlerProvider
-                                                .audioHandler
-                                                .initSongs(
-                                              state.audiobookFiles,
-                                              widget.audiobook,
-                                              resumeIndex >= 0
-                                                  ? resumeIndex
-                                                  : 0,
-                                              resumeIndex >= 0
-                                                  ? history!.position
-                                                  : 0,
-                                            );
-                                            await audioHandlerProvider
-                                                .audioHandler
-                                                .play();
-                                            if (mounted) {
-                                              _weSlideController.show();
-                                            }
-                                          } catch (e) {
-                                            if (!context.mounted) return;
-                                            ScaffoldMessenger.of(context)
-                                                .showSnackBar(
-                                              const SnackBar(
-                                                  content: Text(
-                                                      'Unable to start playback. Please try again.')),
-                                            );
-                                          }
-                                        },
-                                  tooltip: 'Play audiobook',
-                                  icon: Icon(Ionicons.play,
-                                      size: 36,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onPrimaryContainer),
-                                ),
-                              ),
-                            ),
-                          ],
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 12,
+                      runSpacing: 8,
+                      children: [
+                        FilledButton.icon(
+                          onPressed: state.audiobookFiles.isEmpty
+                              ? null
+                              : () async {
+                                  final history =
+                                      historyOfAudiobook.isAudiobookInHistory(
+                                              widget.audiobook.id)
+                                          ? historyOfAudiobook
+                                              .getHistoryOfAudiobookItem(
+                                                  widget.audiobook.id)
+                                          : null;
+                                  try {
+                                    final resumeIndex = history
+                                            ?.indexIn(state.audiobookFiles) ??
+                                        -1;
+                                    await audioHandlerProvider.audioHandler
+                                        .initSongs(
+                                      state.audiobookFiles,
+                                      widget.audiobook,
+                                      resumeIndex >= 0 ? resumeIndex : 0,
+                                      resumeIndex >= 0 ? history!.position : 0,
+                                    );
+                                    await audioHandlerProvider.audioHandler
+                                        .play();
+                                    if (mounted) {
+                                      _weSlideController.show();
+                                    }
+                                  } catch (e) {
+                                    if (!context.mounted) return;
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                          content: Text(
+                                              'Unable to start playback. Please try again.')),
+                                    );
+                                  }
+                                },
+                          icon: const Icon(Icons.play_arrow),
+                          label: const Text('Play audiobook'),
                         ),
-                      ),
+                        if (!widget.isLocal)
+                          DownloadButton(
+                            audiobook: widget.audiobook,
+                            audiobookFiles:
+                                state.catalogue ?? state.audiobookFiles,
+                            onChanged: () => _audiobookDetailsBloc.add(
+                              FetchAudiobookDetails(widget.audiobook.id,
+                                  widget.isDownload, false),
+                            ),
+                          ),
+                      ],
                     ),
+                    const SizedBox(height: 16),
                     Column(
                       mainAxisAlignment: MainAxisAlignment.start,
                       crossAxisAlignment: CrossAxisAlignment.start,

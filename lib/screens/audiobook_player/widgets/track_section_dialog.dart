@@ -120,8 +120,8 @@ class _TrackSelectionDialogState extends State<TrackSelectionDialog> {
       stream: widget.audioHandler.mediaItem,
       builder: (context, snapshot) {
         _loadCurrentData();
-        return Dialog(
-          backgroundColor: colors.surfaceContainerHigh,
+        return SafeArea(
+          top: false,
           child: ConstrainedBox(
             constraints: BoxConstraints(
                 maxHeight: MediaQuery.sizeOf(context).height * 0.8),

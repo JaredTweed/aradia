@@ -18,6 +18,13 @@ class ChapterSelectionDialog extends StatefulWidget {
 class _ChapterSelectionDialogState extends State<ChapterSelectionDialog> {
   late final Set<int> selected = {...widget.downloaded};
 
+  String _chapterStatus(int index) {
+    final isOffline = widget.downloaded.contains(index);
+    final isSelected = selected.contains(index);
+    if (isOffline) return isSelected ? 'Available offline' : 'Will be removed';
+    return isSelected ? 'Will download' : 'Not downloaded';
+  }
+
   @override
   Widget build(BuildContext context) {
     final downloads = selected.difference(widget.downloaded).length;
@@ -31,10 +38,14 @@ class _ChapterSelectionDialogState extends State<ChapterSelectionDialog> {
       title: const Text('Manage chapters'),
       content: SizedBox(
         width: 480,
-        height: MediaQuery.sizeOf(context).height * 0.5,
+        height: MediaQuery.sizeOf(context).height * 0.58,
         child: Column(children: [
-          const Text('Select the chapters to keep on this device.'),
-          Row(children: [
+          Text(
+              '${widget.downloaded.length} of ${widget.chapters.length} available offline',
+              style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          const Text('Check to download. Uncheck to remove.'),
+          Wrap(spacing: 8, children: [
             TextButton(
               onPressed: () => setState(() {
                 selected.clear();
@@ -46,11 +57,13 @@ class _ChapterSelectionDialogState extends State<ChapterSelectionDialog> {
               child: Text(allSelected ? 'Select none' : 'Select all'),
             ),
             TextButton(
-              onPressed: () => setState(() {
-                selected
-                  ..clear()
-                  ..addAll(widget.downloaded);
-              }),
+              onPressed: label.isEmpty
+                  ? null
+                  : () => setState(() {
+                        selected
+                          ..clear()
+                          ..addAll(widget.downloaded);
+                      }),
               child: const Text('Reset'),
             ),
           ]),
@@ -71,9 +84,12 @@ class _ChapterSelectionDialogState extends State<ChapterSelectionDialog> {
               }),
               title: Text(
                   widget.chapters[i]['title'] as String? ?? 'Chapter ${i + 1}'),
-              subtitle: Text(widget.downloaded.contains(i)
-                  ? 'Available offline'
-                  : 'Not downloaded'),
+              subtitle: Text(_chapterStatus(i)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20)),
+              selected: selected.contains(i),
+              selectedTileColor:
+                  Theme.of(context).colorScheme.secondaryContainer,
               secondary: widget.downloaded.contains(i)
                   ? const Tooltip(
                       message: 'Downloaded',

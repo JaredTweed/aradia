@@ -256,8 +256,11 @@ class _AudiobookPlayerState extends State<AudiobookPlayer> {
   }
 
   void _showTrackSelectionDialog(BuildContext context) {
-    showDialog(
+    showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      useSafeArea: true,
       builder: (context) =>
           TrackSelectionDialog(audioHandler: audioHandlerProvider.audioHandler),
     );
@@ -331,7 +334,7 @@ class _AudiobookPlayerState extends State<AudiobookPlayer> {
             builder: (context) => Scaffold(
               backgroundColor: colors.surface,
               appBar: AppBar(
-                backgroundColor: colors.surface,
+                backgroundColor: colors.primaryContainer,
                 foregroundColor: colors.onSurface,
                 surfaceTintColor: Colors.transparent,
                 automaticallyImplyLeading: false,
@@ -364,8 +367,8 @@ class _AudiobookPlayerState extends State<AudiobookPlayer> {
                 height: double.infinity,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
                     colors: [colors.primaryContainer, colors.surface],
                   ),
                 ),
