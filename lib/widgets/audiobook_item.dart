@@ -52,20 +52,17 @@ class AudiobookItem extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ClipRRect(
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(24),
-                  topRight: Radius.circular(24),
-                ),
+              Expanded(
                 child: LowAndHighImage(
                   lowQImage: audiobook.lowQCoverImage,
-                  highQImage: audiobook.lowQCoverImage,
+                  highQImage: null,
                   width: width,
                   height: width,
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.only(
+                  top: 6,
                   bottom: 8,
                   left: 8,
                   right: 8,
@@ -101,25 +98,16 @@ class AudiobookItem extends StatelessWidget {
                         RatingWidget(
                           rating: audiobook.rating ?? 0,
                         ),
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.audiotrack,
-                              size: 16,
-                            ),
-                            const SizedBox(
-                              width: 5,
-                            ),
-                            Text(
-                              audiobook.language ?? 'N/A',
-                              style: GoogleFonts.lato(
-                                textStyle: const TextStyle(
-                                  overflow: TextOverflow.ellipsis,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ),
-                          ],
+                        Flexible(
+                          child: Text(
+                            audiobook.language?.isNotEmpty == true
+                                ? audiobook.language!
+                                : '—',
+                            textAlign: TextAlign.end,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
                         ),
                       ],
                     ),

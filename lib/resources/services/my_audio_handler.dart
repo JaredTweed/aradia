@@ -605,7 +605,11 @@ class MyAudioHandler extends BaseAudioHandler {
 
   // ── AudioHandler overrides ────────────────────────────────────────────────
   /// Remove deleted offline audio from the live queue as well as storage.
-  Future<void> downloadedChapterDeleted(String bookId, String path) async {
+  Future<void> downloadedChapterDeleted(String bookId, String path) =>
+      downloadedChaptersDeleted(bookId, {path});
+
+  Future<void> downloadedChaptersDeleted(
+      String bookId, Set<String> paths) async {
     final saved = playingAudiobookDetailsBox.get('audiobook');
     if (saved is! Map || saved['id'] != bookId || saved['origin'] == 'local') {
       return;
@@ -614,13 +618,16 @@ class MyAudioHandler extends BaseAudioHandler {
         (playingAudiobookDetailsBox.get('audiobookFiles') as List? ?? [])
             .map((value) => AudiobookFile.fromMap(value as Map))
             .toList();
-    if (!files.any((file) => MediaHelper.asLocalPath(file.url) == path)) return;
+    if (!files
+        .any((file) => paths.contains(MediaHelper.asLocalPath(file.url)))) {
+      return;
+    }
     final index = (_player.currentIndex ?? 0).clamp(0, files.length - 1);
     final current = files[index];
     final position = _player.position.inMilliseconds;
     final wasPlaying = _player.playing;
     final remaining = files
-        .where((file) => MediaHelper.asLocalPath(file.url) != path)
+        .where((file) => !paths.contains(MediaHelper.asLocalPath(file.url)))
         .toList();
     await pause();
     if (remaining.isEmpty) {

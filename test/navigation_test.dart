@@ -43,10 +43,6 @@ void main() {
                 path: '/search',
                 builder: (_, __) =>
                     const PlayerBackScope(child: Text('Search page'))),
-            GoRoute(
-                path: '/download',
-                builder: (_, __) =>
-                    const PlayerBackScope(child: Text('Downloads page')))
           ]),
         ],
       ),

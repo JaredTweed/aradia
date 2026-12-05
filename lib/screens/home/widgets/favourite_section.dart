@@ -52,13 +52,13 @@ class _FavouriteSectionState extends State<FavouriteSection> {
                 scrollDirection: Axis.horizontal,
                 itemCount: box.length,
                 itemBuilder: (context, index) {
-                  var key = box.keyAt(index);
+                  final key = box.keyAt(index);
                   final audiobook = Audiobook.fromMap(box.get(key)!);
 
                   return AudiobookItem(
                     audiobook: audiobook,
                     onLongPressed: () {
-                      _showDeleteConfirmation(context, index);
+                      _showDeleteConfirmation(context, key);
                     },
                   );
                 },
@@ -70,7 +70,7 @@ class _FavouriteSectionState extends State<FavouriteSection> {
     );
   }
 
-  void _showDeleteConfirmation(BuildContext context, int index) {
+  void _showDeleteConfirmation(BuildContext context, Object key) {
     showDialog(
       context: context,
       builder: (context) {
@@ -86,7 +86,7 @@ class _FavouriteSectionState extends State<FavouriteSection> {
             ),
             TextButton(
               onPressed: () {
-                box.deleteAt(index); // Delete the item
+                box.delete(key);
                 Navigator.of(context).pop(); // Dismiss the dialog
               },
               child: const Text("Remove"),
@@ -95,10 +95,5 @@ class _FavouriteSectionState extends State<FavouriteSection> {
         );
       },
     );
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
   }
 }

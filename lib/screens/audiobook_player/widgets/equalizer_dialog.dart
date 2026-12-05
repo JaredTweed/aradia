@@ -1,4 +1,3 @@
-import 'package:aradia/resources/designs/app_colors.dart';
 import 'package:aradia/resources/models/equalizer_settings.dart';
 import 'package:aradia/resources/services/equalizer_service.dart';
 import 'package:aradia/resources/services/my_audio_handler.dart';
@@ -253,175 +252,164 @@ class _EqualizerDialogState extends State<EqualizerDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Container(
         constraints: const BoxConstraints(maxWidth: 450, maxHeight: 700),
         padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Title and Enable Switch
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Equalizer',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color:
-                        isDark ? AppColors.darkTextColor : AppColors.textColor,
-                  ),
-                ),
-                Switch(
-                  value: _isEnabled,
-                  activeThumbColor: AppColors.primaryColor,
-                  onChanged: (value) {
-                    setState(() {
-                      _isEnabled = value;
-                    });
-                    _saveCurrentSettings();
-                  },
-                ),
-              ],
-            ),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                TextButton(
-                  onPressed: _showLoadPresetDialog,
-                  child: const Text('Load'),
-                ),
-                TextButton(
-                  onPressed: _showSavePresetDialog,
-                  child: const Text('Save'),
-                ),
-                TextButton(
-                  onPressed: _resetToDefault,
-                  child: const Text('Reset'),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 16),
-
-            // Frequency Band Sliders (5 vertical sliders)
-            Expanded(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Title and Enable Switch
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Scale labels on the left
-                  _buildScaleLabels(),
-                  const SizedBox(width: 8),
-                  // Sliders
                   Expanded(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _buildVerticalSlider(
-                          label: '60\nHz',
-                          value: _band60Hz,
-                          onChanged: (value) {
-                            setState(() => _band60Hz = value);
-                            _saveCurrentSettings();
-                          },
-                        ),
-                        _buildVerticalSlider(
-                          label: '230\nHz',
-                          value: _band230Hz,
-                          onChanged: (value) {
-                            setState(() => _band230Hz = value);
-                            _saveCurrentSettings();
-                          },
-                        ),
-                        _buildVerticalSlider(
-                          label: '910\nHz',
-                          value: _band910Hz,
-                          onChanged: (value) {
-                            setState(() => _band910Hz = value);
-                            _saveCurrentSettings();
-                          },
-                        ),
-                        _buildVerticalSlider(
-                          label: '4\nkHz',
-                          value: _band4kHz,
-                          onChanged: (value) {
-                            setState(() => _band4kHz = value);
-                            _saveCurrentSettings();
-                          },
-                        ),
-                        _buildVerticalSlider(
-                          label: '14\nkHz',
-                          value: _band14kHz,
-                          onChanged: (value) {
-                            setState(() => _band14kHz = value);
-                            _saveCurrentSettings();
-                          },
-                        ),
-                      ],
-                    ),
+                      child: Text('Equalizer',
+                          style: theme.textTheme.headlineSmall)),
+                  Switch(
+                    value: _isEnabled,
+                    onChanged: (value) {
+                      setState(() {
+                        _isEnabled = value;
+                      });
+                      _saveCurrentSettings();
+                    },
                   ),
                 ],
               ),
-            ),
 
-            const SizedBox(height: 20),
-
-            // Balance Control
-            _buildHorizontalControl(
-              label: 'Balance',
-              value: _balance,
-              min: -1.0,
-              max: 1.0,
-              divisions: 20,
-              onChanged: (value) {
-                setState(() => _balance = value);
-                _saveCurrentSettings();
-              },
-              leftLabel: 'L',
-              rightLabel: 'R',
-              showMono: true,
-            ),
-
-            const SizedBox(height: 16),
-
-            // Pitch Control
-            _buildHorizontalControl(
-              label: 'Pitch',
-              value: _pitch,
-              min: 0.5,
-              max: 2.0,
-              divisions: 30,
-              onChanged: (value) {
-                setState(() => _pitch = value);
-                _saveCurrentSettings();
-              },
-              valueLabel: '${_pitch.toStringAsFixed(2)}x',
-            ),
-
-            const SizedBox(height: 20),
-
-            // close button
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(
-                  'Close',
-                  style: TextStyle(
-                    color: AppColors.primaryColor,
-                    fontWeight: FontWeight.bold,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  TextButton(
+                    onPressed: _showLoadPresetDialog,
+                    child: const Text('Load'),
                   ),
+                  TextButton(
+                    onPressed: _showSavePresetDialog,
+                    child: const Text('Save'),
+                  ),
+                  TextButton(
+                    onPressed: _resetToDefault,
+                    child: const Text('Reset'),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 16),
+
+              // Frequency Band Sliders (5 vertical sliders)
+              SizedBox(
+                height: 230,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Scale labels on the left
+                    _buildScaleLabels(),
+                    const SizedBox(width: 8),
+                    // Sliders
+                    Expanded(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _buildVerticalSlider(
+                            label: '60\nHz',
+                            value: _band60Hz,
+                            onChanged: (value) {
+                              setState(() => _band60Hz = value);
+                              _saveCurrentSettings();
+                            },
+                          ),
+                          _buildVerticalSlider(
+                            label: '230\nHz',
+                            value: _band230Hz,
+                            onChanged: (value) {
+                              setState(() => _band230Hz = value);
+                              _saveCurrentSettings();
+                            },
+                          ),
+                          _buildVerticalSlider(
+                            label: '910\nHz',
+                            value: _band910Hz,
+                            onChanged: (value) {
+                              setState(() => _band910Hz = value);
+                              _saveCurrentSettings();
+                            },
+                          ),
+                          _buildVerticalSlider(
+                            label: '4\nkHz',
+                            value: _band4kHz,
+                            onChanged: (value) {
+                              setState(() => _band4kHz = value);
+                              _saveCurrentSettings();
+                            },
+                          ),
+                          _buildVerticalSlider(
+                            label: '14\nkHz',
+                            value: _band14kHz,
+                            onChanged: (value) {
+                              setState(() => _band14kHz = value);
+                              _saveCurrentSettings();
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ],
+
+              const SizedBox(height: 20),
+
+              // Balance Control
+              _buildHorizontalControl(
+                label: 'Balance',
+                value: _balance,
+                min: -1.0,
+                max: 1.0,
+                divisions: 20,
+                onChanged: (value) {
+                  setState(() => _balance = value);
+                  _saveCurrentSettings();
+                },
+                leftLabel: 'L',
+                rightLabel: 'R',
+                showMono: true,
+              ),
+
+              const SizedBox(height: 16),
+
+              // Pitch Control
+              _buildHorizontalControl(
+                label: 'Pitch',
+                value: _pitch,
+                min: 0.5,
+                max: 2.0,
+                divisions: 30,
+                onChanged: (value) {
+                  setState(() => _pitch = value);
+                  _saveCurrentSettings();
+                },
+                valueLabel: '${_pitch.toStringAsFixed(2)}x',
+              ),
+
+              const SizedBox(height: 20),
+
+              // close button
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Close'),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -436,7 +424,7 @@ class _EqualizerDialogState extends State<EqualizerDialog> {
           '+15 dB',
           style: TextStyle(
               fontSize: 11,
-              color: Colors.grey[600],
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w500),
         ),
         const Spacer(),
@@ -444,7 +432,7 @@ class _EqualizerDialogState extends State<EqualizerDialog> {
           '0 dB',
           style: TextStyle(
               fontSize: 11,
-              color: Colors.grey[600],
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w500),
         ),
         const Spacer(),
@@ -452,7 +440,7 @@ class _EqualizerDialogState extends State<EqualizerDialog> {
           '-15 dB',
           style: TextStyle(
               fontSize: 11,
-              color: Colors.grey[600],
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w500),
         ),
         const SizedBox(height: 44), // Account for label height below sliders
@@ -478,7 +466,6 @@ class _EqualizerDialogState extends State<EqualizerDialog> {
                 min: -15.0,
                 max: 15.0,
                 divisions: 60,
-                activeColor: AppColors.primaryColor,
                 onChanged: onChanged,
               ),
             ),
@@ -533,7 +520,9 @@ class _EqualizerDialogState extends State<EqualizerDialog> {
             if (valueLabel != null)
               Text(
                 valueLabel,
-                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
           ],
         ),
@@ -553,7 +542,6 @@ class _EqualizerDialogState extends State<EqualizerDialog> {
                 min: min,
                 max: max,
                 divisions: divisions,
-                activeColor: AppColors.primaryColor,
                 onChanged: onChanged,
               ),
             ),

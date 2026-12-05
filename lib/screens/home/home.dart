@@ -1,10 +1,8 @@
 import 'package:aradia/widgets/library_search_field.dart';
-import 'package:aradia/resources/designs/app_colors.dart';
 import 'package:aradia/screens/home/widgets/favourite_section.dart';
-import 'package:aradia/screens/download_audiobook/downloads_page.dart';
+import 'package:aradia/screens/download_audiobook/downloads_shelf.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:aradia/screens/home/bloc/home_bloc.dart';
 import 'package:aradia/screens/home/widgets/my_audiobooks.dart';
 
@@ -73,7 +71,7 @@ class _HomeState extends State<Home> {
           // --- Recently Played section ---
           const SliverToBoxAdapter(child: HistorySection()),
           // Downloads use the same actions as the full download manager.
-          SliverToBoxAdapter(child: DownloadsPage(embedded: true)),
+          SliverToBoxAdapter(child: DownloadsShelf()),
           // --- Favourite section ---
           SliverToBoxAdapter(child: FavouriteSection()),
           // --- Recommended genres section ---
@@ -97,26 +95,7 @@ class _HomeState extends State<Home> {
             sliver: GenreGrid(genres: HomeConstants.genres),
           ),
 
-          // --- Footer / guidance ---
-          SliverToBoxAdapter(
-            child: FutureBuilder<Widget>(
-              future: _buildGenreSections(),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.done &&
-                    snapshot.hasData) {
-                  return snapshot.data!;
-                }
-                return const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(16),
-                    child: CircularProgressIndicator(
-                      color: AppColors.primaryColor,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
+          const SliverToBoxAdapter(child: SizedBox(height: 24)),
         ],
       ),
     );
@@ -138,24 +117,6 @@ class _HomeState extends State<Home> {
           scrollController: _trendingCtrl,
         ),
       ],
-    );
-  }
-
-  Future<Widget> _buildGenreSections() async {
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Column(
-        children: [
-          const SizedBox(height: 16),
-          Text(
-            'Use the search bar above to find books by title, author, or genre.',
-            style: GoogleFonts.lato(
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

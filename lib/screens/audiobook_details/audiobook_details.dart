@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hive/hive.dart';
 import 'package:aradia/resources/designs/app_circular_progress_indicator.dart';
 import 'package:aradia/resources/models/audiobook.dart';
 import 'package:aradia/resources/models/audiobook_file.dart';
@@ -39,16 +38,16 @@ class AudiobookDetails extends StatefulWidget {
 
 class _AudiobookDetailsState extends State<AudiobookDetails> {
   late AudiobookDetailsBloc _audiobookDetailsBloc;
-  late Box<dynamic> playingAudiobookDetailsBox;
   late WeSlideController _weSlideController;
   late AudioHandlerProvider audioHandlerProvider;
 
   late HistoryOfAudiobook historyOfAudiobook;
 
-  Future<void> _playChapter(List<AudiobookFile> files, int index) async {
+  Future<void> _playChapter(List<AudiobookFile> files, int index,
+      {int position = 0}) async {
     try {
       await audioHandlerProvider.audioHandler
-          .initSongs(files, widget.audiobook, index, 0);
+          .initSongs(files, widget.audiobook, index, position);
       await audioHandlerProvider.audioHandler.play();
       if (mounted) _weSlideController.show();
     } catch (e) {
@@ -61,17 +60,35 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
     }
   }
 
-  @override
-  void initState() {
-    _audiobookDetailsBloc = BlocProvider.of<AudiobookDetailsBloc>(context);
-    _audiobookDetailsBloc.add(GetFavouriteStatus(widget.audiobook));
+  void _loadDetails() {
     _audiobookDetailsBloc.add(FetchAudiobookDetails(
       widget.audiobook.id,
       widget.isDownload,
       widget.isLocal,
       files: widget.initialFiles,
     ));
-    playingAudiobookDetailsBox = Hive.box('playing_audiobook_details_box');
+  }
+
+  Widget _chapterLoadError(String message) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(message, textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            FilledButton.tonalIcon(
+              onPressed: _loadDetails,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Retry'),
+            ),
+          ]),
+        ),
+      );
+
+  @override
+  void initState() {
+    _audiobookDetailsBloc = BlocProvider.of<AudiobookDetailsBloc>(context);
+    _audiobookDetailsBloc.add(GetFavouriteStatus(widget.audiobook));
+    _loadDetails();
 
     historyOfAudiobook = HistoryOfAudiobook();
 
@@ -103,6 +120,9 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
             builder: (context, state) {
               if (state is AudiobookDetailsFavourite) {
                 return IconButton(
+                  tooltip: state.isFavourite
+                      ? 'Remove from favourites'
+                      : 'Add to favourites',
                   icon: state.isFavourite
                       ? Icon(Icons.favorite,
                           color: Theme.of(context).colorScheme.primary,
@@ -145,6 +165,10 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
                 child: AppCircularProgressIndicator(),
               );
             } else if (state is AudiobookDetailsLoaded) {
+              if (state.audiobookFiles.isEmpty) {
+                return _chapterLoadError(
+                    'No playable chapters are available for this book.');
+              }
               return Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
                 child: Column(
@@ -213,30 +237,13 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
                                               .getHistoryOfAudiobookItem(
                                                   widget.audiobook.id)
                                           : null;
-                                  try {
-                                    final resumeIndex = history
-                                            ?.indexIn(state.audiobookFiles) ??
-                                        -1;
-                                    await audioHandlerProvider.audioHandler
-                                        .initSongs(
-                                      state.audiobookFiles,
-                                      widget.audiobook,
-                                      resumeIndex >= 0 ? resumeIndex : 0,
-                                      resumeIndex >= 0 ? history!.position : 0,
-                                    );
-                                    await audioHandlerProvider.audioHandler
-                                        .play();
-                                    if (mounted) {
-                                      _weSlideController.show();
-                                    }
-                                  } catch (e) {
-                                    if (!context.mounted) return;
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                          content: Text(
-                                              'Unable to start playback. Please try again.')),
-                                    );
-                                  }
+                                  final index =
+                                      history?.indexIn(state.audiobookFiles) ??
+                                          -1;
+                                  await _playChapter(state.audiobookFiles,
+                                      index < 0 ? 0 : index,
+                                      position:
+                                          index < 0 ? 0 : history!.position);
                                 },
                           icon: const Icon(Icons.play_arrow),
                           label: const Text('Play audiobook'),
@@ -246,10 +253,7 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
                             audiobook: widget.audiobook,
                             audiobookFiles:
                                 state.catalogue ?? state.audiobookFiles,
-                            onChanged: () => _audiobookDetailsBloc.add(
-                              FetchAudiobookDetails(widget.audiobook.id,
-                                  widget.isDownload, false),
-                            ),
+                            onChanged: _loadDetails,
                           ),
                       ],
                     ),
@@ -378,14 +382,11 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
                 ),
               );
             } else if (state is AudiobookDetailsError) {
-              return const Center(
-                child: Text('Error loading audiobook details 1'),
-              );
+              return _chapterLoadError(
+                  'Couldn’t load the chapters. Check your connection and try again.');
             }
 
-            return const Center(
-              child: Text('Error loading audiobook details 2'),
-            );
+            return const Center(child: AppCircularProgressIndicator());
           },
         ),
       ),

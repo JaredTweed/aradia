@@ -1,3 +1,4 @@
+import 'package:aradia/resources/services/download/download_manager.dart';
 import 'package:aradia/resources/services/library_migration.dart';
 import 'package:aradia/widgets/player_back_scope.dart';
 import 'package:aradia/resources/designs/theme_notifier.dart';
@@ -15,7 +16,6 @@ import 'package:aradia/resources/models/audiobook.dart';
 import 'package:aradia/resources/models/audiobook_file.dart';
 import 'package:aradia/screens/audiobook_details/audiobook_details.dart';
 import 'package:aradia/screens/audiobook_details/bloc/audiobook_details_bloc.dart';
-import 'package:aradia/screens/download_audiobook/downloads_page.dart';
 import 'package:aradia/screens/genre_audiobooks/genre_audiobooks.dart';
 import 'package:aradia/screens/home/home.dart';
 import 'package:aradia/screens/search/bloc/search_bloc.dart';
@@ -36,6 +36,7 @@ void main() async {
   await initHive();
 
   await AppLogger.initialize();
+  await DownloadManager().recoverInterruptedDownloads();
 
   final chromeCastService = ChromeCastService();
   await chromeCastService.initialize();
@@ -104,9 +105,8 @@ class _MyAppState extends State<MyApp> {
   GoRouter _buildRouter() {
     return GoRouter(
       navigatorKey: _rootNavigatorKey,
-      initialLocation: isRecommendScreen == 1
-          ? '/recommendation_screen'
-          : '/home',
+      initialLocation:
+          isRecommendScreen == 1 ? '/recommendation_screen' : '/home',
       routes: [
         GoRoute(
           path: '/recommendation_screen',
@@ -168,12 +168,6 @@ class _MyAppState extends State<MyApp> {
                   name: 'search',
                   builder: (context, state) =>
                       const PlayerBackScope(child: SearchAudiobook()),
-                ),
-                GoRoute(
-                  path: '/download',
-                  name: 'download',
-                  builder: (context, state) =>
-                      const PlayerBackScope(child: DownloadsPage()),
                 ),
               ],
             ),

@@ -26,7 +26,7 @@ class _SearchAudiobookState extends State<SearchAudiobook> {
         .firstMatch(_bloc.lastQuery ?? '');
     if (previous != null) {
       _filter = previous[1]!;
-      _searchController.text = previous[2]!;
+      _searchController.text = previous[2]!.replaceAll(' OR ', ', ');
     }
     _scrollController.addListener(_loadMore);
   }

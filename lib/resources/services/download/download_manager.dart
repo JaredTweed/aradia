@@ -12,7 +12,7 @@ class DownloadManager {
   factory DownloadManager() => _instance;
   DownloadManager._internal();
 
-  final FileDownloader _downloader = FileDownloader();
+  late final FileDownloader _downloader = FileDownloader();
   final Box<dynamic> downloadStatusBox = Hive.box('download_status_box');
   final Map<String, bool> _activeDownloads = {};
   final Set<String> _deletingDownloads = {};
@@ -20,6 +20,32 @@ class DownloadManager {
 
   Future<bool> checkAndRequestPermissions() =>
       PermissionHelper.requestDownloadPermissions();
+
+  /// A new process cannot resume the previous process's chapter loop.
+  /// Keep completed files and offer Retry for the remaining chapters.
+  Future<void> recoverInterruptedDownloads() async {
+    for (final key in downloadStatusBox.keys.whereType<String>().toList()) {
+      if (key.startsWith('task_')) {
+        try {
+          await _downloader.cancelTaskWithId(key.substring(5));
+        } catch (error) {
+          AppLogger.debug('Could not cancel interrupted transfer: $error');
+        }
+        await downloadStatusBox.delete(key);
+      } else if (key.startsWith('status_')) {
+        final value = downloadStatusBox.get(key);
+        if (value is Map &&
+            (value['isDownloading'] == true || value['isPaused'] == true)) {
+          await downloadStatusBox.put(key, {
+            ...value,
+            'isDownloading': false,
+            'isPaused': false,
+            'error': 'Download interrupted. Retry to continue.',
+          });
+        }
+      }
+    }
+  }
 
   Future<void> downloadAudiobook(
     String audiobookId,
@@ -71,17 +97,6 @@ class DownloadManager {
       await _downloader.configure(
         androidConfig: [(Config.useExternalStorage, Config.always)],
       );
-      if (hasNotifications) {
-        _downloader.configureNotification(
-          running: TaskNotification(
-              'Downloading $audiobookTitle', 'File: {displayName}'),
-          progressBar: true,
-          complete: TaskNotification(
-              'Download complete: $audiobookTitle', 'File: {displayName}'),
-          error: TaskNotification(
-              'Download error: $audiobookTitle', 'File: {displayName}'),
-        );
-      }
       for (var i = 0; i < files.length; i++) {
         if (_activeDownloads[audiobookId] != true) break;
         if (savedUrls.contains(files[i]['url'])) {
@@ -118,8 +133,21 @@ class DownloadManager {
           baseDirectory: BaseDirectory.applicationDocuments,
           updates: Updates.statusAndProgress,
         );
+        if (hasNotifications) {
+          _downloader.configureNotificationForTask(
+            task,
+            running: TaskNotification(
+                'Downloading $audiobookTitle', 'File: {displayName}'),
+            progressBar: true,
+            complete: TaskNotification(
+                'Download complete: $audiobookTitle', 'File: {displayName}'),
+            error: TaskNotification(
+                'Download error: $audiobookTitle', 'File: {displayName}'),
+          );
+        }
         _currentTasks[audiobookId] = task;
         await downloadStatusBox.put('task_${task.taskId}', task.toJson());
+        if (_activeDownloads[audiobookId] != true) break;
         final result = await _downloader.download(task, onProgress: (value) {
           if (_activeDownloads[audiobookId] != true ||
               _currentTasks[audiobookId] != task ||
@@ -178,18 +206,25 @@ class DownloadManager {
     onCompleted(completed);
   }
 
-  Future<void> deleteDownloads(String audiobookId) async {
+  Future<Set<String>> deleteDownloads(String audiobookId) async {
     if (_activeDownloads.containsKey(audiobookId)) {
       throw StateError(
           'Cancel the active download before removing its chapters.');
     }
-    if (!_deletingDownloads.add(audiobookId)) return;
+    if (!_deletingDownloads.add(audiobookId)) return {};
     try {
       final baseDir = await getExternalStorageDirectory();
       if (baseDir == null) throw StateError('Download storage is unavailable.');
       final directory = Directory('${baseDir.path}/downloads/$audiobookId');
-      if (await directory.exists()) await directory.delete(recursive: true);
+      final removedPaths = <String>{};
+      if (await directory.exists()) {
+        await for (final file in directory.list()) {
+          if (file is File) removedPaths.add(file.path);
+        }
+        await directory.delete(recursive: true);
+      }
       await downloadStatusBox.delete('status_$audiobookId');
+      return removedPaths;
     } finally {
       _deletingDownloads.remove(audiobookId);
     }

@@ -2,19 +2,17 @@ import 'dart:async';
 import 'package:aradia/resources/archive_api.dart';
 import 'package:aradia/resources/services/audio_handler_provider.dart';
 import 'package:provider/provider.dart';
-import 'package:hive/hive.dart';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:aradia/utils/app_logger.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'chapter_selection_dialog.dart';
 import 'package:aradia/resources/models/audiobook.dart';
 import 'package:aradia/resources/models/audiobook_file.dart';
 import 'package:aradia/resources/services/download/download_manager.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:aradia/utils/permission_helper.dart';
 import 'package:aradia/resources/services/download/chapter_downloads.dart';
 
 class DownloadButton extends StatefulWidget {
@@ -75,7 +73,6 @@ class _DownloadButtonState extends State<DownloadButton> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error: ${e.toString()}'),
-          backgroundColor: Colors.red,
         ),
       );
       widget.onChanged?.call();
@@ -199,8 +196,6 @@ class _DownloadButtonState extends State<DownloadButton> {
 
   Future<void> _startDownload(List<Map<String, dynamic>> files) async {
     if (!mounted || _isDownloading || widget.audiobookFiles.isEmpty) return;
-    await PermissionHelper.handleDownloadPermissionWithDialog(context);
-    if (!mounted) return;
 
     setState(() {
       _isDownloading = true;
@@ -283,8 +278,58 @@ class _DownloadButtonState extends State<DownloadButton> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Download error: $e'),
-          backgroundColor: Colors.red,
         ),
+      );
+    }
+  }
+
+  Future<void> _showDownloadProgress() async {
+    final id = widget.audiobook.id;
+    final box = _downloadManager.downloadStatusBox;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => ValueListenableBuilder(
+        valueListenable: box.listenable(keys: ['status_$id']),
+        builder: (context, Box<dynamic> _, child) {
+          final active = _downloadManager.isDownloading(id);
+          final error = _downloadManager.getError(id);
+          final progress = _downloadManager.getProgress(id).clamp(0.0, 1.0);
+          return AlertDialog(
+            scrollable: true,
+            title: Text(active ? 'Downloading chapters' : 'Chapter downloads'),
+            content: Column(mainAxisSize: MainAxisSize.min, children: [
+              if (active) ...[
+                LinearProgressIndicator(value: progress),
+                const SizedBox(height: 12),
+                Text('${(progress * 100).round()}%'),
+                const SizedBox(height: 8),
+                const Text('Canceling keeps the chapters already downloaded.'),
+              ] else
+                Text(error ?? 'Download complete.'),
+            ]),
+            actions: [
+              if (active)
+                TextButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: const Text('Cancel download'),
+                ),
+              FilledButton.tonal(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Close'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await _downloadManager.cancelDownload(id);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Could not cancel the download. Try again.')),
       );
     }
   }
@@ -293,9 +338,7 @@ class _DownloadButtonState extends State<DownloadButton> {
   Widget build(BuildContext context) {
     final progress = _progress.clamp(0.0, 1.0);
     return FilledButton.tonalIcon(
-      onPressed: _isDownloading
-          ? () => context.push('/download')
-          : _openChapterManager,
+      onPressed: _isDownloading ? _showDownloadProgress : _openChapterManager,
       icon: _isDownloading
           ? SizedBox.square(
               dimension: 18,

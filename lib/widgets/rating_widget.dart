@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:aradia/resources/designs/app_colors.dart';
 
 class RatingWidget extends StatelessWidget {
   final double rating;
@@ -12,29 +11,33 @@ class RatingWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        for (int i = 0; i < 5; i++)
-          if (i < rating.floor())
-            Icon(
-              Icons.star,
-              color: AppColors.primaryColor,
-              size: size,
-            )
-          else if (i == rating.floor() && rating % 1 != 0)
-            Icon(
-              Icons.star_half,
-              color: AppColors.primaryColor,
-              size: size,
-            )
-          else
-            Icon(
-              Icons.star_border,
-              color: AppColors.primaryColor,
-              size: size,
-            ),
-      ],
+    final value = rating.isFinite ? rating.clamp(0.0, 5.0) : 0.0;
+    return Semantics(
+      label: '${value.toStringAsFixed(1)} out of 5 stars',
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (int i = 0; i < 5; i++)
+            if (i < value.floor())
+              Icon(
+                Icons.star,
+                color: Theme.of(context).colorScheme.primary,
+                size: size,
+              )
+            else if (i == value.floor() && value % 1 != 0)
+              Icon(
+                Icons.star_half,
+                color: Theme.of(context).colorScheme.primary,
+                size: size,
+              )
+            else
+              Icon(
+                Icons.star_border,
+                color: Theme.of(context).colorScheme.primary,
+                size: size,
+              ),
+        ],
+      ),
     );
   }
 }

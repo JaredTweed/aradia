@@ -230,9 +230,7 @@ class _SettingsState extends State<Settings> {
                 context: context,
                 builder: (BuildContext context) {
                   return AlertDialog(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
+                    scrollable: true,
                     title: Row(
                       children: [
                         Container(
@@ -268,14 +266,7 @@ class _SettingsState extends State<Settings> {
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              Text(
-                                "Version 3.0.0",
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.grey,
-                                  fontWeight: FontWeight.normal,
-                                ),
-                              ),
+                              Text('LibriVox listener'),
                             ],
                           ),
                         ),
@@ -287,7 +278,7 @@ class _SettingsState extends State<Settings> {
                       children: [
                         const SizedBox(height: 16),
                         const Text(
-                          'A Flutter app that provides access to a wide range of audiobooks from Librivox. Users can browse and listen to audiobooks in various genres, with the ability to customize their listening experience through a built-in audio player.',
+                          'Listen to free audiobooks from LibriVox. Stream books, save chapters for offline listening, and pick up where you left off.',
                           style: TextStyle(fontSize: 16, height: 1.5),
                         ),
                         const SizedBox(height: 24),

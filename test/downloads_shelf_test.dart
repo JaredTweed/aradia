@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:aradia/screens/download_audiobook/downloads_page.dart';
+import 'package:aradia/screens/download_audiobook/downloads_shelf.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -24,7 +24,7 @@ void main() {
       (tester) async {
     await tester.pumpWidget(const MaterialApp(
         home: Scaffold(
-      body: SingleChildScrollView(child: DownloadsPage(embedded: true)),
+      body: SingleChildScrollView(child: DownloadsShelf()),
     )));
     await tester.pumpAndSettle();
     expect(find.text('Downloads'), findsNothing);
@@ -41,6 +41,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No Downloads Yet'), findsNothing);
     expect(find.text('Downloads'), findsOneWidget);
+    expect(find.text('See all'), findsNothing);
     expect(find.text('Alice in Wonderland'), findsOneWidget);
     expect(find.text('3 of 21 chapters offline'), findsOneWidget);
     await tester.tap(find.byTooltip('Download options'));

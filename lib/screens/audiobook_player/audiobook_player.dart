@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:async';
 import 'package:aradia/widgets/low_and_high_image.dart';
 
-import 'package:aradia/resources/designs/app_colors.dart';
 import 'package:aradia/resources/models/audiobook.dart';
 import 'package:aradia/resources/models/audiobook_file.dart';
 import 'package:aradia/utils/book_navigation.dart';
@@ -222,8 +221,8 @@ class _AudiobookPlayerState extends State<AudiobookPlayer> {
   ElevatedButton _endOfChapterTimerButton(BuildContext context) {
     return ElevatedButton(
       style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.primaryColor.withValues(alpha: 0.8),
-        foregroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        foregroundColor: Theme.of(context).colorScheme.onPrimary,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       ),
       onPressed: () async {
