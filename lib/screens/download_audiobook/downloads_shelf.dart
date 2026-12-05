@@ -337,8 +337,8 @@ class _DownloadsShelfState extends State<DownloadsShelf> {
 
       AppLogger.debug('Playing downloaded audiobook: ${audiobook.title}');
       if (!mounted) return;
-      this.context.push(
-        '/audiobook-details',
+      this.context.pushNamed(
+        'audiobook-details',
         extra: {'audiobook': audiobook, 'isDownload': true, 'isLocal': false},
       );
     } catch (e) {

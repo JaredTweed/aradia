@@ -8,7 +8,7 @@ import 'package:we_slide/we_slide.dart';
 void openBookDetails(BuildContext context, Audiobook book,
     [List<AudiobookFile>? files]) {
   context.read<WeSlideController>().hide();
-  context.push('/audiobook-details', extra: {
+  context.pushNamed('audiobook-details', extra: {
     'audiobook': book,
     'isDownload': book.origin == 'download',
     'isLocal': book.origin == 'local',

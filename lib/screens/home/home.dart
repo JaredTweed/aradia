@@ -58,9 +58,9 @@ class _HomeState extends State<Home> {
         toolbarHeight: 80,
         titleSpacing: 16,
         title: LibrarySearchField(
-            readOnly: true, onTap: () => context.push('/search')),
+            readOnly: true, onTap: () => context.pushNamed('search')),
         actions: [
-          AppBarActions(onSettingsPressed: () => context.push('/settings')),
+          AppBarActions(onSettingsPressed: () => context.pushNamed('settings')),
           const SizedBox(width: 8),
         ],
       ),

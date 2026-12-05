@@ -111,7 +111,10 @@ class _MyAppState extends State<MyApp> {
         GoRoute(
           path: '/recommendation_screen',
           name: 'recommendation_screen',
-          builder: (context, state) => const RecommendationScreen(),
+          builder: (context, state) => const PopScope(
+            canPop: false,
+            child: RecommendationScreen(),
+          ),
         ),
         StatefulShellRoute.indexedStack(
           builder: (context, state, navigationShell) =>
@@ -125,49 +128,54 @@ class _MyAppState extends State<MyApp> {
                   name: 'home',
                   builder: (context, state) =>
                       const PlayerBackScope(child: Home()),
-                ),
-                GoRoute(
-                  path: '/settings',
-                  name: 'settings',
-                  builder: (context, state) =>
-                      const PlayerBackScope(child: Settings()),
-                ),
-                GoRoute(
-                  path: '/genre_audiobooks',
-                  name: 'genre_audiobooks',
-                  builder: (context, state) {
-                    return PlayerBackScope(
-                      child: GenreAudiobooksScreen(
-                        genre: state.extra as String,
-                      ),
-                    );
-                  },
-                ),
-                GoRoute(
-                  path: '/audiobook-details',
-                  builder: (context, state) {
-                    final extras = state.extra as Map<String, dynamic>;
-                    final audiobook = extras['audiobook'] as Audiobook;
-                    final isDownload = extras['isDownload'] as bool? ?? false;
-                    final isLocal = extras['isLocal'] as bool? ?? false;
-                    return BlocProvider(
-                      create: (_) => AudiobookDetailsBloc(),
-                      child: PlayerBackScope(
-                        child: AudiobookDetails(
-                          audiobook: audiobook,
-                          isDownload: isDownload,
-                          isLocal: isLocal,
-                          initialFiles: extras['files'] as List<AudiobookFile>?,
-                        ),
-                      ),
-                    );
-                  },
-                ),
-                GoRoute(
-                  path: '/search',
-                  name: 'search',
-                  builder: (context, state) =>
-                      const PlayerBackScope(child: SearchAudiobook()),
+                  routes: [
+                    GoRoute(
+                      path: 'settings',
+                      name: 'settings',
+                      builder: (context, state) =>
+                          const PlayerBackScope(child: Settings()),
+                    ),
+                    GoRoute(
+                      path: 'genre_audiobooks',
+                      name: 'genre_audiobooks',
+                      builder: (context, state) {
+                        return PlayerBackScope(
+                          child: GenreAudiobooksScreen(
+                            genre: state.extra as String,
+                          ),
+                        );
+                      },
+                    ),
+                    GoRoute(
+                      path: 'audiobook-details',
+                      name: 'audiobook-details',
+                      builder: (context, state) {
+                        final extras = state.extra as Map<String, dynamic>;
+                        final audiobook = extras['audiobook'] as Audiobook;
+                        final isDownload =
+                            extras['isDownload'] as bool? ?? false;
+                        final isLocal = extras['isLocal'] as bool? ?? false;
+                        return BlocProvider(
+                          create: (_) => AudiobookDetailsBloc(),
+                          child: PlayerBackScope(
+                            child: AudiobookDetails(
+                              audiobook: audiobook,
+                              isDownload: isDownload,
+                              isLocal: isLocal,
+                              initialFiles:
+                                  extras['files'] as List<AudiobookFile>?,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    GoRoute(
+                      path: 'search',
+                      name: 'search',
+                      builder: (context, state) =>
+                          const PlayerBackScope(child: SearchAudiobook()),
+                    ),
+                  ],
                 ),
               ],
             ),

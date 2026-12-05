@@ -357,8 +357,8 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
                                 onTap: () {
                                   final subjectName =
                                       widget.audiobook.subject![index];
-                                  context.push(
-                                    '/genre_audiobooks',
+                                  context.pushNamed(
+                                    'genre_audiobooks',
                                     extra: subjectName,
                                   );
                                   AppLogger.debug(

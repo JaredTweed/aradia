@@ -133,6 +133,14 @@ class Themes {
           color: colors.outlineVariant.withValues(alpha: 0.4), space: 24),
       snackBarTheme:
           const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+      // Material 3 expressive sliders use a vertical handle and a gapped track.
+      sliderTheme: const SliderThemeData(
+        thumbShape: HandleThumbShape(),
+        trackShape: GappedSliderTrackShape(),
+        thumbSize: WidgetStatePropertyAll(Size(4, 24)),
+        trackHeight: 6,
+        trackGap: 4,
+      ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: colors.primary),
     );
   }

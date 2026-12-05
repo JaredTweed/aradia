@@ -38,11 +38,11 @@ void main() {
                       path: 'details',
                       builder: (_, __) =>
                           const PlayerBackScope(child: Text('Details page'))),
+                  GoRoute(
+                      path: 'search',
+                      builder: (_, __) =>
+                          const PlayerBackScope(child: Text('Search page'))),
                 ]),
-            GoRoute(
-                path: '/search',
-                builder: (_, __) =>
-                    const PlayerBackScope(child: Text('Search page'))),
           ]),
         ],
       ),
@@ -61,7 +61,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Home page'), findsOneWidget);
     expect(find.byType(BottomNavigationBar), findsNothing);
-    router.push('/search');
+    router.go('/home/search');
     await tester.pumpAndSettle();
     expect(find.text('Search page'), findsOneWidget);
     expect(await router.routerDelegate.popRoute(), isTrue);

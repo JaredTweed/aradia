@@ -30,7 +30,7 @@ class LibrarySearchField extends StatelessWidget {
           hintText: hint,
           prefixIcon: const Icon(Icons.search),
           suffixIcon: readOnly
-              ? const Icon(Icons.tune)
+              ? null
               : IconButton(
                   tooltip: 'Search',
                   icon: const Icon(Icons.arrow_forward),

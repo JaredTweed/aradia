@@ -88,6 +88,8 @@ class _MiniAudioPlayerState extends State<MiniAudioPlayer> {
     return WeSlide(
       controller: weSlideController,
       panelMinSize: panelMin,
+      panelBorderRadiusBegin: 24,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       panelMaxSize: panelMaxSize,
       footerHeight: 0,
       footer: const SizedBox.shrink(),
@@ -109,10 +111,7 @@ class _MiniAudioPlayerState extends State<MiniAudioPlayer> {
               child: Container(
                 height: 68 + bottomInset,
                 padding: EdgeInsets.only(bottom: bottomInset),
-                decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHigh,
-                    borderRadius:
-                        const BorderRadius.vertical(top: Radius.circular(24))),
+                color: Theme.of(context).colorScheme.surfaceContainerHigh,
                 child: Column(
                   children: [
                     Expanded(

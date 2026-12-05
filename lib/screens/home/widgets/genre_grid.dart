@@ -34,7 +34,7 @@ class GenreGrid extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(24),
         onTap: () {
-          context.push('/genre_audiobooks', extra: genre);
+          context.pushNamed('genre_audiobooks', extra: genre);
         },
         child: Container(
           alignment: Alignment.center,

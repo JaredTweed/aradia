@@ -178,7 +178,7 @@ class _SearchAudiobookState extends State<SearchAudiobook> {
                         child: Text(book.author ?? 'Unknown author',
                             style: TextStyle(
                                 color: theme.colorScheme.onSurfaceVariant))),
-                    onTap: () => context.push('/audiobook-details', extra: {
+                    onTap: () => context.pushNamed('audiobook-details', extra: {
                       'audiobook': book,
                       'isDownload': false,
                       'isLocal': false,

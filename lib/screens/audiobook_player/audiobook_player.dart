@@ -321,6 +321,13 @@ class _AudiobookPlayerState extends State<AudiobookPlayer> {
         final colors = _coverColors?.brightness == appTheme.brightness
             ? _coverColors!
             : appTheme.colorScheme;
+        final toolbarButtonStyle = IconButton.styleFrom(
+          backgroundColor: Color.alphaBlend(
+            colors.onPrimaryContainer.withValues(alpha: 0.09),
+            colors.primaryContainer,
+          ),
+          foregroundColor: colors.onPrimaryContainer,
+        );
         final handler = audioHandlerProvider.audioHandler;
         final queue = handler.queue.value;
         final currentIndex = queue.indexWhere(
@@ -338,6 +345,7 @@ class _AudiobookPlayerState extends State<AudiobookPlayer> {
                 surfaceTintColor: Colors.transparent,
                 automaticallyImplyLeading: false,
                 leading: IconButton.filledTonal(
+                  style: toolbarButtonStyle,
                   tooltip: 'Collapse player',
                   icon: const Icon(Icons.keyboard_arrow_down),
                   onPressed: () => context.read<WeSlideController>().hide(),
@@ -347,13 +355,9 @@ class _AudiobookPlayerState extends State<AudiobookPlayer> {
                     ChromeCastButton(
                       chromeCastService: handler.chromeCastService,
                     ),
-                  IconButton.filledTonal(
-                    tooltip: 'Chapters',
-                    onPressed: () => _showTrackSelectionDialog(context),
-                    icon: const Icon(Icons.view_list_outlined),
-                  ),
                   const SizedBox(width: 8),
                   IconButton.filledTonal(
+                    style: toolbarButtonStyle,
                     tooltip: 'Book details and downloads',
                     onPressed: _openBookDetails,
                     icon: const Icon(Icons.more_vert),

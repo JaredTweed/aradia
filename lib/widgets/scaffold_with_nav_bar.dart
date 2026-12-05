@@ -28,15 +28,9 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
   Widget build(BuildContext context) {
     final playerController = context.watch<WeSlideController>();
     return PopScope(
-      canPop: !playerController.isOpened &&
-          widget.navigationShell.currentIndex == 0,
-      onPopInvokedWithResult: (didPop, result) {
-        if (didPop) return;
-        if (playerController.isOpened) {
-          playerController.hide();
-        } else if (widget.navigationShell.currentIndex != 0) {
-          widget.navigationShell.goBranch(0);
-        }
+      canPop: !playerController.isOpened,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && playerController.isOpened) playerController.hide();
       },
       child: StreamBuilder<BoxEvent>(
         stream: _boxEventStream,

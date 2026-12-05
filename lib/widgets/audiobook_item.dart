@@ -40,8 +40,8 @@ class AudiobookItem extends StatelessWidget {
           splashFactory: InkRipple.splashFactory,
           onLongPress: onLongPressed,
           onTap: () {
-            context.push(
-              '/audiobook-details',
+            context.pushNamed(
+              'audiobook-details',
               extra: {
                 'audiobook': audiobook,
                 'isDownload': audiobook.origin == 'download',
