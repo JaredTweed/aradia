@@ -19,6 +19,12 @@ class Themes {
         dynamicSchemeVariant: DynamicSchemeVariant.expressive,
       ));
 
+  static ButtonStyle surfaceIconButton(ColorScheme colors) =>
+      IconButton.styleFrom(
+        backgroundColor: colors.surfaceContainerHighest,
+        foregroundColor: colors.onSurface,
+      );
+
   static ThemeData fromScheme(ColorScheme colors) {
     final base = ThemeData(useMaterial3: true, colorScheme: colors);
     TextStyle? emphasize(TextStyle? style) =>

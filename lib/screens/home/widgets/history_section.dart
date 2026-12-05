@@ -1,4 +1,5 @@
 // lib/screens/home/widgets/history_section.dart
+import 'package:aradia/resources/designs/themes.dart';
 import 'package:aradia/resources/models/audiobook_file.dart';
 import 'package:aradia/utils/book_navigation.dart';
 import 'package:aradia/resources/models/history_of_audiobook.dart';
@@ -16,6 +17,18 @@ class HistorySection extends StatefulWidget {
 }
 
 class _HistorySectionState extends State<HistorySection> {
+  static const _coverSize = 175.0;
+  static const _coverTitleGap = 12.0;
+  static const _metadataGap = 4.0;
+  static const _chapterPadding =
+      EdgeInsets.symmetric(horizontal: 6, vertical: 2);
+  static const _titleStyle = TextStyle(
+    fontSize: 15,
+    height: 4 / 3,
+    fontWeight: FontWeight.w600,
+  );
+  static const _metadataStyle = TextStyle(fontSize: 12, height: 4 / 3);
+
   final HistoryOfAudiobook historyOfAudiobook = HistoryOfAudiobook();
   AudioHandlerProvider get audioHandlerProvider =>
       context.read<AudioHandlerProvider>();
@@ -90,6 +103,7 @@ class _HistorySectionState extends State<HistorySection> {
     HistoryOfAudiobookItem item,
     double totalTimeSeconds,
     double completedSecondsBeforeIndex,
+    int progressLines,
   ) {
     final progress = (totalTimeSeconds > 0
             ? (item.position + (completedSecondsBeforeIndex * 1000)) /
@@ -98,7 +112,7 @@ class _HistorySectionState extends State<HistorySection> {
         .clamp(0.0, 1.0);
 
     return Container(
-      width: 175,
+      width: _coverSize,
       padding: const EdgeInsets.only(right: 8),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -218,15 +232,18 @@ class _HistorySectionState extends State<HistorySection> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(24),
                     child: SizedBox(
-                      height: 175,
-                      width: 175,
-                      child: _historyCoverTile(item, 175),
+                      height: _coverSize,
+                      width: _coverSize,
+                      child: _historyCoverTile(item, _coverSize),
                     ),
                   ),
                   Positioned(
                     top: 4,
                     right: 4,
                     child: IconButton.filledTonal(
+                      style: Themes.surfaceIconButton(
+                        Theme.of(context).colorScheme,
+                      ),
                       tooltip: 'Book details and chapters',
                       onPressed: () => openBookDetails(
                           context, item.audiobook, item.audiobookFiles),
@@ -235,8 +252,8 @@ class _HistorySectionState extends State<HistorySection> {
                   ),
                   Positioned(
                     bottom: 8,
-                    left: 8,
-                    right: 8,
+                    left: 12,
+                    right: 12,
                     child: Container(
                       height: 4,
                       decoration: BoxDecoration(
@@ -258,8 +275,8 @@ class _HistorySectionState extends State<HistorySection> {
                     ),
                   ),
                   Positioned(
-                    bottom: 16,
-                    right: 8,
+                    bottom: 24,
+                    right: 12,
                     child: CircleAvatar(
                       radius: 12,
                       backgroundColor:
@@ -271,22 +288,18 @@ class _HistorySectionState extends State<HistorySection> {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: _coverTitleGap),
             Text(
               item.audiobook.title,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-              ),
+              style: _titleStyle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: _metadataGap),
             Row(
               children: [
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: _chapterPadding,
                   decoration: BoxDecoration(
                     color: Theme.of(context)
                         .colorScheme
@@ -296,8 +309,7 @@ class _HistorySectionState extends State<HistorySection> {
                   ),
                   child: Text(
                     'Chapter ${item.index + 1}',
-                    style: TextStyle(
-                      fontSize: 12,
+                    style: _metadataStyle.copyWith(
                       fontWeight: FontWeight.w500,
                       color: Theme.of(context).colorScheme.primary,
                     ),
@@ -311,8 +323,9 @@ class _HistorySectionState extends State<HistorySection> {
                       totalTimeSeconds,
                       completedSecondsBeforeIndex,
                     ),
-                    style: TextStyle(
-                      fontSize: 12,
+                    maxLines: progressLines,
+                    overflow: TextOverflow.ellipsis,
+                    style: _metadataStyle.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
@@ -340,14 +353,26 @@ class _HistorySectionState extends State<HistorySection> {
       builder: (context, snapshot) {
         final items = snapshot.data ?? [];
         if (items.isEmpty) return const SizedBox.shrink();
+        final scaler = MediaQuery.textScalerOf(context);
+        final titleHeight =
+            scaler.scale(_titleStyle.fontSize!) * _titleStyle.height!;
+        final metadataHeight =
+            scaler.scale(_metadataStyle.fontSize!) * _metadataStyle.height!;
+        final progressLines = metadataHeight > 16 ? 2 : 1;
+        final shelfHeight = _coverSize +
+            _coverTitleGap +
+            titleHeight.ceil() +
+            _metadataGap +
+            (metadataHeight * progressLines).ceil() +
+            _chapterPadding.vertical +
+            4;
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
               child: Text('Recently Played',
                   style: Theme.of(context).textTheme.headlineSmall)),
           SizedBox(
-              height:
-                  175 + MediaQuery.textScalerOf(context).scale(16) * 4.5 + 24,
+              height: shelfHeight,
               child: ListView.builder(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 scrollDirection: Axis.horizontal,
@@ -359,7 +384,8 @@ class _HistorySectionState extends State<HistorySection> {
                   final completed = item.audiobookFiles
                       .take(item.index)
                       .fold(0.0, (sum, f) => sum + _secondsForFile(f));
-                  return _buildHistoryItem(item, total, completed);
+                  return _buildHistoryItem(
+                      item, total, completed, progressLines);
                 },
               )),
         ]);

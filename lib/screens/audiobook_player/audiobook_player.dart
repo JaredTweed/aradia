@@ -1,3 +1,4 @@
+import 'package:aradia/resources/designs/themes.dart';
 import 'dart:async';
 import 'package:aradia/widgets/low_and_high_image.dart';
 
@@ -278,10 +279,7 @@ class _AudiobookPlayerState extends State<AudiobookPlayer> {
       builder: (context, snapshot) {
         final mediaItem = snapshot.data;
         if (mediaItem == null) return const SizedBox.shrink();
-        final toolbarButtonStyle = IconButton.styleFrom(
-          backgroundColor: colors.surfaceContainerHighest,
-          foregroundColor: colors.onSurface,
-        );
+        final toolbarButtonStyle = Themes.surfaceIconButton(colors);
         final handler = audioHandlerProvider.audioHandler;
         final queue = handler.queue.value;
         final currentIndex = queue.indexWhere(
