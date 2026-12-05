@@ -38,15 +38,11 @@ void main() {
                       path: 'details',
                       builder: (_, __) =>
                           const PlayerBackScope(child: Text('Details page'))),
-                ])
-          ]),
-          StatefulShellBranch(routes: [
+                ]),
             GoRoute(
                 path: '/search',
                 builder: (_, __) =>
-                    const PlayerBackScope(child: Text('Search page')))
-          ]),
-          StatefulShellBranch(routes: [
+                    const PlayerBackScope(child: Text('Search page'))),
             GoRoute(
                 path: '/download',
                 builder: (_, __) =>
@@ -68,7 +64,8 @@ void main() {
     await router.routerDelegate.popRoute();
     await tester.pumpAndSettle();
     expect(find.text('Home page'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.search));
+    expect(find.byType(BottomNavigationBar), findsNothing);
+    router.push('/search');
     await tester.pumpAndSettle();
     expect(find.text('Search page'), findsOneWidget);
     expect(await router.routerDelegate.popRoute(), isTrue);

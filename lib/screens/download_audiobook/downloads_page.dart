@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:aradia/utils/app_logger.dart';
+import 'package:aradia/widgets/low_and_high_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -12,7 +13,8 @@ import 'package:aradia/resources/services/download/download_manager.dart';
 import 'package:path_provider/path_provider.dart';
 
 class DownloadsPage extends StatefulWidget {
-  const DownloadsPage({super.key});
+  final bool embedded;
+  const DownloadsPage({super.key, this.embedded = false});
 
   @override
   State<DownloadsPage> createState() => _DownloadsPageState();
@@ -34,7 +36,8 @@ class _DownloadsPageState extends State<DownloadsPage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-                content: Text('Downloads folder does not exist yet.')),
+              content: Text('Downloads folder does not exist yet.'),
+            ),
           );
         }
         return;
@@ -45,8 +48,10 @@ class _DownloadsPageState extends State<DownloadsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text(
-                  'Downloads folder: $downloadsPath (Manual navigation may be required)')),
+            content: Text(
+              'Downloads folder: $downloadsPath (Manual navigation may be required)',
+            ),
+          ),
         );
       }
     } catch (e) {
@@ -60,13 +65,17 @@ class _DownloadsPageState extends State<DownloadsPage> {
   }
 
   Future<void> _handleItemDeletion(
-      BuildContext context, String audiobookId, String title) async {
+    BuildContext context,
+    String audiobookId,
+    String title,
+  ) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Delete "$title"?', style: GoogleFonts.ubuntu()),
+        title: Text('Delete "$title"?', style: GoogleFonts.lato()),
         content: const Text(
-            'This will remove the downloaded files from your device.'),
+          'This will remove the downloaded files from your device.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -74,34 +83,195 @@ class _DownloadsPageState extends State<DownloadsPage> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child:
-                const Text('Delete', style: TextStyle(color: Colors.redAccent)),
+            child: const Text(
+              'Delete',
+              style: TextStyle(color: Colors.redAccent),
+            ),
           ),
         ],
       ),
     );
 
     if (confirmed == true) {
-      await _downloadManager
-          .cancelDownload(audiobookId); // This handles cleanup and Hive
+      await _downloadManager.cancelDownload(
+        audiobookId,
+      ); // This handles cleanup and Hive
       if (mounted) {
-        ScaffoldMessenger.of(this.context).showSnackBar(
-          SnackBar(content: Text('"$title" has been deleted.')),
-        );
+        ScaffoldMessenger.of(
+          this.context,
+        ).showSnackBar(SnackBar(content: Text('"$title" has been deleted.')));
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final content = ValueListenableBuilder(
+      valueListenable: Hive.box('download_status_box').listenable(),
+      builder: (context, Box<dynamic> box, _) {
+        final allStatuses = box.values
+            .whereType<Map<dynamic, dynamic>>() // Ensure we only get maps
+            .where((status) => status['audiobookId'] != null)
+            .toList();
+
+        // Sort by a timestamp if available, otherwise by title
+        allStatuses.sort((a, b) {
+          final DateTime? dateA = a['downloadDate'] != null
+              ? DateTime.tryParse(a['downloadDate'])
+              : null;
+          final DateTime? dateB = b['downloadDate'] != null
+              ? DateTime.tryParse(b['downloadDate'])
+              : null;
+          if (dateA != null && dateB != null) {
+            return dateB.compareTo(dateA); // Newest first
+          }
+          return (a['audiobookTitle'] as String? ?? "").compareTo(
+            b['audiobookTitle'] as String? ?? "",
+          );
+        });
+
+        if (allStatuses.isEmpty) {
+          return widget.embedded
+              ? const SizedBox.shrink()
+              : Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Ionicons.cloud_offline_outline,
+                        size: 40,
+                        color: Colors.grey.shade400,
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        'No Downloads Yet',
+                        style: GoogleFonts.lato(
+                          fontSize: 20,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Audiobooks you download will appear here.',
+                        style: GoogleFonts.lato(
+                          fontSize: 16,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                );
+        }
+
+        if (widget.embedded) return _buildShelf(context, allStatuses);
+
+        final activeDownloads = allStatuses
+            .where(
+              (status) =>
+                  (status['isDownloading'] == true ||
+                      status['isPaused'] == true) &&
+                  status['isCompleted'] != true &&
+                  status['error'] == null,
+            )
+            .toList();
+        final erroredDownloads = allStatuses
+            .where(
+              (status) =>
+                  status['error'] != null && status['isCompleted'] != true,
+            )
+            .toList();
+        final completedDownloads = allStatuses
+            .where(
+              (status) =>
+                  status['isCompleted'] == true && status['error'] == null,
+            )
+            .toList();
+
+        return ListView(
+          padding: const EdgeInsets.only(bottom: 16),
+          children: [
+            if (activeDownloads.isNotEmpty) ...[
+              _buildSectionHeader(
+                'Active Downloads',
+                activeDownloads.length,
+                context,
+                Ionicons.download_outline,
+              ),
+              ...activeDownloads.map((status) {
+                final String audiobookId = status['audiobookId'] as String;
+                return _buildDownloadItem(
+                  context,
+                  status,
+                  onCancel: () => _downloadManager.cancelDownload(audiobookId),
+                );
+              }),
+              const SizedBox(height: 16),
+            ],
+            if (erroredDownloads.isNotEmpty) ...[
+              _buildSectionHeader(
+                'Failed Downloads',
+                erroredDownloads.length,
+                context,
+                Ionicons.warning_outline,
+                headerColor: Colors.red.shade300,
+              ),
+              ...erroredDownloads.map(
+                (status) => _buildDownloadItem(
+                  context,
+                  status,
+                  onDelete: () => _handleItemDeletion(
+                    context,
+                    status['audiobookId'] as String,
+                    status['audiobookTitle'] as String,
+                  ),
+                  onRetry: () async {
+                    try {
+                      await _downloadManager.retryDownload(
+                        status['audiobookId'] as String,
+                      );
+                    } catch (error) {
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text('$error')));
+                    }
+                  },
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
+            if (completedDownloads.isNotEmpty) ...[
+              _buildSectionHeader(
+                'Available offline',
+                completedDownloads.length,
+                context,
+                Ionicons.checkmark_circle_outline,
+              ),
+              ...completedDownloads.map(
+                (status) => _buildDownloadItem(
+                  context,
+                  status,
+                  onDelete: () => _handleItemDeletion(
+                    context,
+                    status['audiobookId'] as String,
+                    status['audiobookTitle'] as String,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+    );
+
+    if (widget.embedded) return content;
     return Scaffold(
       appBar: AppBar(
         title: Text(
           'My Downloads',
-          style: GoogleFonts.ubuntu(
-            fontSize: 22, // Slightly larger
-            fontWeight: FontWeight.w500,
-          ),
+          style: Theme.of(context).textTheme.titleLarge,
         ),
         actions: [
           IconButton(
@@ -110,156 +280,166 @@ class _DownloadsPageState extends State<DownloadsPage> {
             tooltip: 'Show Downloads Location',
           ),
         ],
-        elevation: 1, // Subtle elevation
+        elevation: 0,
       ),
-      body: ValueListenableBuilder(
-        valueListenable: Hive.box('download_status_box').listenable(),
-        builder: (context, Box<dynamic> box, _) {
-          final allStatuses = box.values
-              .whereType<Map<dynamic, dynamic>>() // Ensure we only get maps
-              .where((status) => status['audiobookId'] != null)
-              .toList();
+      body: content,
+    );
+  }
 
-          // Sort by a timestamp if available, otherwise by title
-          allStatuses.sort((a, b) {
-            final DateTime? dateA = a['downloadDate'] != null
-                ? DateTime.tryParse(a['downloadDate'])
-                : null;
-            final DateTime? dateB = b['downloadDate'] != null
-                ? DateTime.tryParse(b['downloadDate'])
-                : null;
-            if (dateA != null && dateB != null) {
-              return dateB.compareTo(dateA); // Newest first
-            }
-            return (a['audiobookTitle'] as String? ?? "")
-                .compareTo(b['audiobookTitle'] as String? ?? "");
-          });
+  Widget _buildShelf(
+      BuildContext context, List<Map<dynamic, dynamic>> statuses) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 8, 12),
+          child: Row(children: [
+            Text('Downloads', style: Theme.of(context).textTheme.headlineSmall),
+            const Spacer(),
+            TextButton(
+                onPressed: () => context.push('/download'),
+                child: const Text('See all')),
+            IconButton(
+                onPressed: _openDownloadFolder,
+                icon: const Icon(Icons.folder_open_outlined),
+                tooltip: 'Show downloads location'),
+          ])),
+      SizedBox(
+          height: 270,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            itemCount: statuses.length,
+            itemBuilder: (context, index) =>
+                _buildShelfItem(context, statuses[index]),
+          )),
+    ]);
+  }
 
-          final activeDownloads = allStatuses
-              .where((status) =>
-                  (status['isDownloading'] == true ||
-                      status['isPaused'] == true) &&
-                  status['isCompleted'] != true &&
-                  status['error'] == null)
-              .toList();
-          final erroredDownloads = allStatuses
-              .where((status) =>
-                  status['error'] != null && status['isCompleted'] != true)
-              .toList();
-          final completedDownloads = allStatuses
-              .where((status) =>
-                  status['isCompleted'] == true && status['error'] == null)
-              .toList();
-
-          if (allStatuses.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Ionicons.cloud_offline_outline,
-                      size: 80, color: Colors.grey.shade400),
-                  const SizedBox(height: 20),
-                  Text(
-                    'No Downloads Yet',
-                    style: GoogleFonts.ubuntu(
-                      fontSize: 20,
-                      color: Colors.grey.shade600,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Audiobooks you download will appear here.',
-                    style: GoogleFonts.lato(
-                      fontSize: 16,
-                      color: Colors.grey.shade500,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-            );
-          }
-
-          return ListView(
-            // Changed to ListView for simplicity with sections
-            padding:
-                const EdgeInsets.only(bottom: 80), // Space for potential FAB
-            children: [
-              if (activeDownloads.isNotEmpty) ...[
-                _buildSectionHeader('Active Downloads', activeDownloads.length,
-                    context, Ionicons.download_outline),
-                ...activeDownloads.map((status) {
-                  final String audiobookId = status['audiobookId'] as String;
-                  return _buildDownloadItem(
-                    context,
-                    status,
-                    onCancel: () =>
-                        _downloadManager.cancelDownload(audiobookId),
-                  );
-                }),
-                const SizedBox(height: 16),
-              ],
-              if (erroredDownloads.isNotEmpty) ...[
-                _buildSectionHeader('Failed Downloads', erroredDownloads.length,
-                    context, Ionicons.warning_outline,
-                    headerColor: Colors.red.shade300),
-                ...erroredDownloads.map((status) => _buildDownloadItem(
-                    context, status,
-                    onDelete: () => _handleItemDeletion(
-                        context,
-                        status['audiobookId'] as String,
-                        status['audiobookTitle'] as String),
-                    onRetry: () async {
-                      try {
-                        await _downloadManager
-                            .retryDownload(status['audiobookId'] as String);
-                      } catch (error) {
-                        if (!context.mounted) return;
-                        ScaffoldMessenger.of(context)
-                            .showSnackBar(SnackBar(content: Text('$error')));
-                      }
-                    })),
-                const SizedBox(height: 16),
-              ],
-              if (completedDownloads.isNotEmpty) ...[
-                _buildSectionHeader(
-                    'Available offline',
-                    completedDownloads.length,
-                    context,
-                    Ionicons.checkmark_circle_outline),
-                ...completedDownloads.map((status) => _buildDownloadItem(
-                      context,
-                      status,
-                      onDelete: () => _handleItemDeletion(
-                          context,
-                          status['audiobookId'] as String,
-                          status['audiobookTitle'] as String),
-                    )),
-              ],
-            ],
-          );
-        },
+  Widget _buildShelfItem(BuildContext context, Map<dynamic, dynamic> status) {
+    final id = status['audiobookId'] as String;
+    final title = status['audiobookTitle'] as String? ?? 'Audiobook';
+    final completed = status['isCompleted'] == true;
+    final failed = status['error'] != null;
+    final paused = status['isPaused'] == true;
+    final progress =
+        ((status['progress'] as num?)?.toDouble() ?? 0).clamp(0.0, 1.0);
+    final downloaded = status['downloadedCount'] as int?;
+    final total = status['totalCount'] as int?;
+    final label = failed
+        ? 'Download failed'
+        : completed
+            ? (downloaded != null && total != null
+                ? '$downloaded of $total chapters offline'
+                : 'Available offline')
+            : paused
+                ? 'Paused · ${(progress * 100).round()}%'
+                : 'Downloading · ${(progress * 100).round()}%';
+    return SizedBox(
+      width: 180,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => _openDownloadedAudiobook(context, id, title),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(
+                child: Stack(fit: StackFit.expand, children: [
+              LowAndHighImage(
+                  lowQImage:
+                      'https://archive.org/services/img/${Uri.encodeComponent(id)}',
+                  highQImage: null,
+                  width: 180,
+                  height: 180),
+              if (!completed && !failed)
+                Align(
+                    alignment: Alignment.bottomCenter,
+                    child: LinearProgressIndicator(value: progress)),
+            ])),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 6, 0, 0),
+              child: Row(children: [
+                Expanded(
+                    child: Text(title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontFamily: 'serif',
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500))),
+                PopupMenuButton<String>(
+                  tooltip: 'Download options',
+                  onSelected: (action) async {
+                    switch (action) {
+                      case 'details':
+                        await _openDownloadedAudiobook(context, id, title);
+                      case 'delete':
+                        await _handleItemDeletion(context, id, title);
+                      case 'cancel':
+                        await _downloadManager.cancelDownload(id);
+                      case 'retry':
+                        try {
+                          await _downloadManager.retryDownload(id);
+                        } catch (error) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('$error')));
+                          }
+                        }
+                    }
+                  },
+                  itemBuilder: (_) => [
+                    const PopupMenuItem(
+                        value: 'details',
+                        child: Text('Book details and chapters')),
+                    if (!completed && !failed)
+                      const PopupMenuItem(
+                          value: 'cancel', child: Text('Cancel download')),
+                    if (failed)
+                      const PopupMenuItem(
+                          value: 'retry', child: Text('Retry download')),
+                    if (completed || failed)
+                      const PopupMenuItem(
+                          value: 'delete', child: Text('Delete downloads')),
+                  ],
+                ),
+              ]),
+            ),
+            Padding(
+                padding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
+                child: Text(label,
+                    maxLines: 2,
+                    style: TextStyle(
+                        fontSize: 12,
+                        color:
+                            Theme.of(context).colorScheme.onSurfaceVariant))),
+          ]),
+        ),
       ),
     );
   }
 
   Widget _buildSectionHeader(
-      String title, int count, BuildContext context, IconData icon,
-      {Color? headerColor}) {
+    String title,
+    int count,
+    BuildContext context,
+    IconData icon, {
+    Color? headerColor,
+  }) {
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
       child: Row(
         children: [
-          Icon(icon,
-              color: headerColor ??
-                  (isDarkMode ? Colors.grey.shade400 : Colors.grey.shade700),
-              size: 20),
+          Icon(
+            icon,
+            color: headerColor ??
+                (isDarkMode ? Colors.grey.shade400 : Colors.grey.shade700),
+            size: 20,
+          ),
           const SizedBox(width: 10),
           Text(
             title,
-            style: GoogleFonts.ubuntu(
+            style: GoogleFonts.lato(
               fontSize: 18,
               fontWeight: FontWeight.w600, // Bolder
               color: headerColor ??
@@ -294,21 +474,27 @@ class _DownloadsPageState extends State<DownloadsPage> {
   }
 
   Future<void> _openDownloadedAudiobook(
-      BuildContext context, String audiobookId, String audiobookTitle) async {
+    BuildContext context,
+    String audiobookId,
+    String audiobookTitle,
+  ) async {
     try {
       final appDir = await getExternalStorageDirectory();
-      final metadataFile =
-          File('${appDir?.path}/downloads/$audiobookId/audiobook.txt');
+      final metadataFile = File(
+        '${appDir?.path}/downloads/$audiobookId/audiobook.txt',
+      );
 
       late final Audiobook audiobook;
 
       if (await metadataFile.exists()) {
         final content = await metadataFile.readAsString();
-        audiobook =
-            Audiobook.fromMap(jsonDecode(content) as Map<String, dynamic>);
+        audiobook = Audiobook.fromMap(
+          jsonDecode(content) as Map<String, dynamic>,
+        );
       } else {
         AppLogger.debug(
-            'Warning: Metadata file not found for $audiobookId. Playing with minimal data.');
+          'Warning: Metadata file not found for $audiobookId. Playing with minimal data.',
+        );
         audiobook = Audiobook.fromMap({
           'id': audiobookId,
           'title': audiobookTitle,
@@ -320,18 +506,14 @@ class _DownloadsPageState extends State<DownloadsPage> {
       if (!mounted) return;
       this.context.push(
         '/audiobook-details',
-        extra: {
-          'audiobook': audiobook,
-          'isDownload': true,
-          'isLocal': false,
-        },
+        extra: {'audiobook': audiobook, 'isDownload': true, 'isLocal': false},
       );
     } catch (e) {
       AppLogger.debug('Error preparing to play audiobook $audiobookId: $e');
       if (!mounted) return;
-      ScaffoldMessenger.of(this.context).showSnackBar(
-        SnackBar(content: Text('Error playing: ${e.toString()}')),
-      );
+      ScaffoldMessenger.of(
+        this.context,
+      ).showSnackBar(SnackBar(content: Text('Error playing: ${e.toString()}')));
     }
   }
 
@@ -361,8 +543,9 @@ class _DownloadsPageState extends State<DownloadsPage> {
     String formattedDate = '';
     if (downloadDateStr != null) {
       try {
-        formattedDate =
-            DateFormat('MMM d, yyyy').format(DateTime.parse(downloadDateStr));
+        formattedDate = DateFormat(
+          'MMM d, yyyy',
+        ).format(DateTime.parse(downloadDateStr));
       } catch (_) {}
     }
 
@@ -386,15 +569,18 @@ class _DownloadsPageState extends State<DownloadsPage> {
       itemIconColor = Theme.of(context).colorScheme.error;
     } else {
       itemIcon = Ionicons.document_text_outline; // Default for unknown state
-      itemIconColor = Colors.grey.shade500;
+      itemIconColor = Theme.of(context).colorScheme.onSurfaceVariant;
     }
 
     return Card(
       margin: const EdgeInsets.symmetric(
-          horizontal: 12, vertical: 6), // Reduced margin
+        horizontal: 12,
+        vertical: 6,
+      ), // Reduced margin
       elevation: 2,
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12)), // Softer corners
+        borderRadius: BorderRadius.circular(12),
+      ), // Softer corners
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8.0),
         child: Column(
@@ -428,10 +614,12 @@ class _DownloadsPageState extends State<DownloadsPage> {
                             borderRadius: BorderRadius.circular(4),
                             child: LinearProgressIndicator(
                               value: progress,
-                              backgroundColor:
-                                  progressColor.withValues(alpha: 0.2),
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(progressColor),
+                              backgroundColor: progressColor.withValues(
+                                alpha: 0.2,
+                              ),
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                progressColor,
+                              ),
                               minHeight: 5, // Thicker progress bar
                             ),
                           ),
@@ -441,7 +629,11 @@ class _DownloadsPageState extends State<DownloadsPage> {
                                 ? 'Paused at ${(progress * 100).toInt()}%'
                                 : '${(progress * 100).toInt()}%',
                             style: TextStyle(
-                                color: Colors.grey.shade600, fontSize: 12),
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                              fontSize: 12,
+                            ),
                           ),
                         ],
                       ),
@@ -452,8 +644,9 @@ class _DownloadsPageState extends State<DownloadsPage> {
                           child: Text(
                             'Error: $errorMessage',
                             style: TextStyle(
-                                color: Theme.of(context).colorScheme.error,
-                                fontSize: 12),
+                              color: Theme.of(context).colorScheme.error,
+                              fontSize: 12,
+                            ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -464,13 +657,20 @@ class _DownloadsPageState extends State<DownloadsPage> {
                               child: Text(
                                 '${status['downloadedCount'] == null ? 'Downloaded' : '${status['downloadedCount']}${status['totalCount'] == null ? '' : ' of ${status['totalCount']}'} chapters available offline'} · $formattedDate',
                                 style: TextStyle(
-                                    color: Colors.grey.shade600, fontSize: 12),
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                  fontSize: 12,
+                                ),
                               ),
                             )
                           : null,
               onTap: isCompleted || (status['downloadedCount'] as int? ?? 0) > 0
                   ? () => _openDownloadedAudiobook(
-                      context, audiobookId, audiobookTitle)
+                        context,
+                        audiobookId,
+                        audiobookTitle,
+                      )
                   : null,
               trailing: _buildTrailingActions(
                 context: context,
@@ -502,26 +702,35 @@ class _DownloadsPageState extends State<DownloadsPage> {
     List<Widget> actions = [];
 
     if ((isDownloading || isPaused) && onCancel != null) {
-      actions.add(IconButton(
+      actions.add(
+        IconButton(
           icon: const Icon(Ionicons.close_circle_outline),
           tooltip: 'Cancel',
           onPressed: onCancel,
-          color: Theme.of(context).colorScheme.error));
+          color: Theme.of(context).colorScheme.error,
+        ),
+      );
     }
 
     if ((isCompleted || hasError) && onDelete != null) {
-      actions.add(IconButton(
+      actions.add(
+        IconButton(
           icon: const Icon(Ionicons.trash_outline),
           tooltip: 'Delete',
           onPressed: onDelete,
-          color: Theme.of(context).colorScheme.error));
+          color: Theme.of(context).colorScheme.error,
+        ),
+      );
     }
     if (hasError && onRetry != null) {
-      actions.add(IconButton(
+      actions.add(
+        IconButton(
           icon: const Icon(Ionicons.refresh_outline),
           tooltip: 'Retry',
           onPressed: onRetry,
-          color: Theme.of(context).colorScheme.primary));
+          color: Theme.of(context).colorScheme.primary,
+        ),
+      );
     }
 
     if (actions.isEmpty) {

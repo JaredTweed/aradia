@@ -1,7 +1,6 @@
 import 'package:aradia/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:aradia/resources/designs/app_colors.dart';
 import 'package:aradia/resources/models/audiobook.dart';
 import 'package:aradia/screens/home/bloc/home_bloc.dart';
@@ -150,15 +149,12 @@ class _MyAudiobooksState extends State<MyAudiobooks> {
       children: [
         // Match FavouriteSection's header padding exactly
         Padding(
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
           child: Row(
             children: [
               Text(
                 widget.title,
-                style: GoogleFonts.ubuntu(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(context).textTheme.headlineSmall,
               ),
             ],
           ),

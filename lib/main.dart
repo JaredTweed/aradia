@@ -60,9 +60,7 @@ void main() async {
     audioHandlerProvider.initialize();
   });
 
-  SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-  ]);
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 }
 
 int isRecommendScreen = 0;
@@ -106,8 +104,9 @@ class _MyAppState extends State<MyApp> {
   GoRouter _buildRouter() {
     return GoRouter(
       navigatorKey: _rootNavigatorKey,
-      initialLocation:
-          isRecommendScreen == 1 ? '/recommendation_screen' : '/home',
+      initialLocation: isRecommendScreen == 1
+          ? '/recommendation_screen'
+          : '/home',
       routes: [
         GoRoute(
           path: '/recommendation_screen',
@@ -138,9 +137,10 @@ class _MyAppState extends State<MyApp> {
                   name: 'genre_audiobooks',
                   builder: (context, state) {
                     return PlayerBackScope(
-                        child: GenreAudiobooksScreen(
-                      genre: state.extra as String,
-                    ));
+                      child: GenreAudiobooksScreen(
+                        genre: state.extra as String,
+                      ),
+                    );
                   },
                 ),
                 GoRoute(
@@ -153,29 +153,22 @@ class _MyAppState extends State<MyApp> {
                     return BlocProvider(
                       create: (_) => AudiobookDetailsBloc(),
                       child: PlayerBackScope(
-                          child: AudiobookDetails(
-                        audiobook: audiobook,
-                        isDownload: isDownload,
-                        isLocal: isLocal,
-                        initialFiles: extras['files'] as List<AudiobookFile>?,
-                      )),
+                        child: AudiobookDetails(
+                          audiobook: audiobook,
+                          isDownload: isDownload,
+                          isLocal: isLocal,
+                          initialFiles: extras['files'] as List<AudiobookFile>?,
+                        ),
+                      ),
                     );
                   },
                 ),
-              ],
-            ),
-            StatefulShellBranch(
-              routes: [
                 GoRoute(
                   path: '/search',
                   name: 'search',
                   builder: (context, state) =>
                       const PlayerBackScope(child: SearchAudiobook()),
                 ),
-              ],
-            ),
-            StatefulShellBranch(
-              routes: [
                 GoRoute(
                   path: '/download',
                   name: 'download',
@@ -201,11 +194,7 @@ class _MyAppState extends State<MyApp> {
     return Consumer<ThemeNotifier>(
       builder: (context, themeNotifier, _) {
         return MultiBlocProvider(
-          providers: [
-            BlocProvider(
-              create: (context) => SearchBloc(),
-            ),
-          ],
+          providers: [BlocProvider(create: (context) => SearchBloc())],
           child: MaterialApp.router(
             theme: Themes.lightTheme,
             darkTheme: Themes.darkTheme,

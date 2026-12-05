@@ -70,9 +70,12 @@ class _RecommendedBooksSectionState extends State<RecommendedBooksSection> {
   Widget build(BuildContext context) =>
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Padding(
-            padding: EdgeInsets.all(8),
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 12),
             child: Text('Recommended for you',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold))),
+                style: TextStyle(
+                    fontFamily: 'serif',
+                    fontSize: 24,
+                    fontWeight: FontWeight.w400))),
         SizedBox(
             height: 250,
             child: FutureBuilder<List<Audiobook>>(

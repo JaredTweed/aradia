@@ -20,6 +20,12 @@ android {
 
     defaultConfig {
         applicationId = "com.aradia.audiobook"
+        if (project.hasProperty("aradiaPreview")) {
+            applicationIdSuffix = ".preview"
+            manifestPlaceholders.aradiaLabel = "Aradia Preview"
+        } else {
+            manifestPlaceholders.aradiaLabel = "Aradia"
+        }
         minSdkVersion = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

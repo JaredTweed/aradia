@@ -1,11 +1,8 @@
+import 'package:aradia/utils/app_events.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:aradia/utils/app_events.dart';
-import 'package:aradia/resources/services/local/local_audiobook_service.dart';
-import 'package:aradia/resources/designs/app_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:aradia/resources/designs/theme_notifier.dart';
-import 'package:saf/saf.dart';
 
 class Settings extends StatefulWidget {
   const Settings({super.key});
@@ -42,7 +39,6 @@ class _SettingsState extends State<Settings> {
 
   late final Box _box;
   List<String> _selected = [];
-  String? _rootFolderPath;
 
   @override
   void initState() {
@@ -51,14 +47,6 @@ class _SettingsState extends State<Settings> {
     _selected = List<String>.from(
       _box.get('selectedLanguages', defaultValue: <String>[]),
     );
-    _loadRootFolderPath();
-  }
-
-  Future<void> _loadRootFolderPath() async {
-    final path = await LocalAudiobookService.getRootFolderPath();
-    setState(() {
-      _rootFolderPath = path;
-    });
   }
 
   Future<void> _editLanguages() async {
@@ -133,74 +121,6 @@ class _SettingsState extends State<Settings> {
     );
   }
 
-  Future<void> _selectRootFolder() async {
-    try {
-      await Saf.releasePersistedPermissions();
-
-      // Use SAF to get dynamic directory permission (user chooses folder)
-      bool? isGranted = await Saf.getDynamicDirectoryPermission();
-
-      if (isGranted == true) {
-        // Get the list of persisted permission directories
-        List<String>? persistedDirectories =
-            await Saf.getPersistedPermissionDirectories();
-
-        if (persistedDirectories != null && persistedDirectories.isNotEmpty) {
-          // Use the most recently granted directory
-          String selectedDirectory = persistedDirectories.last;
-
-          await LocalAudiobookService.setRootFolderPath(selectedDirectory);
-
-          // Clear all caches for the new folder
-          await LocalAudiobookService.clearAllCaches();
-
-          setState(() {
-            _rootFolderPath = selectedDirectory;
-          });
-
-          // Notify other screens about the directory change
-          AppEvents.localDirectoryChanged.add(null);
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Audiobooks directory updated successfully!'),
-                backgroundColor: AppColors.primaryColor,
-              ),
-            );
-          }
-        } else {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('No directory was selected'),
-                backgroundColor: Colors.orange,
-              ),
-            );
-          }
-        }
-      } else {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                  'Directory access permission denied or selection cancelled'),
-              backgroundColor: Colors.red,
-            ),
-          );
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error selecting folder: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    }
-  }
-
   String _themeSubtitle(ThemeMode mode) {
     switch (mode) {
       case ThemeMode.light:
@@ -234,11 +154,17 @@ class _SettingsState extends State<Settings> {
             mainAxisSize: MainAxisSize.min,
             children: [
               RadioListTile<ThemeMode>(
-                  title: Text('System default'), value: ThemeMode.system),
+                title: Text('System default'),
+                value: ThemeMode.system,
+              ),
               RadioListTile<ThemeMode>(
-                  title: Text('Light'), value: ThemeMode.light),
+                title: Text('Light'),
+                value: ThemeMode.light,
+              ),
               RadioListTile<ThemeMode>(
-                  title: Text('Dark'), value: ThemeMode.dark),
+                title: Text('Dark'),
+                value: ThemeMode.dark,
+              ),
               SizedBox(height: 8),
             ],
           ),
@@ -259,9 +185,7 @@ class _SettingsState extends State<Settings> {
     final currentTheme = themeNotifier.themeMode;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Settings'),
-      ),
+      appBar: AppBar(title: const Text('Settings')),
       body: ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
@@ -279,30 +203,9 @@ class _SettingsState extends State<Settings> {
           ListTile(
             leading: const Icon(Icons.language),
             title: const Text('Visible languages'),
-            subtitle: Wrap(
-              spacing: 8,
-              runSpacing: -8,
-              children: chips,
-            ),
+            subtitle: Wrap(spacing: 8, runSpacing: -8, children: chips),
             trailing: const Icon(Icons.edit),
             onTap: _editLanguages,
-          ),
-          const Divider(),
-
-          // Local Audiobooks Directory
-          ListTile(
-            leading: const Icon(Icons.folder),
-            title: const Text('Local Audiobooks Directory'),
-            subtitle: Text(
-              _rootFolderPath ?? 'No directory selected',
-              style: TextStyle(
-                color: _rootFolderPath != null
-                    ? Theme.of(context).textTheme.bodySmall?.color
-                    : Colors.grey,
-              ),
-            ),
-            trailing: const Icon(Icons.edit),
-            onTap: _selectRootFolder,
           ),
           const Divider(),
 
@@ -385,10 +288,7 @@ class _SettingsState extends State<Settings> {
                         const SizedBox(height: 16),
                         const Text(
                           'A Flutter app that provides access to a wide range of audiobooks from Librivox. Users can browse and listen to audiobooks in various genres, with the ability to customize their listening experience through a built-in audio player.',
-                          style: TextStyle(
-                            fontSize: 16,
-                            height: 1.5,
-                          ),
+                          style: TextStyle(fontSize: 16, height: 1.5),
                         ),
                         const SizedBox(height: 24),
                         Container(
@@ -405,18 +305,18 @@ class _SettingsState extends State<Settings> {
                               Icon(
                                 Icons.copyright,
                                 size: 20,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
                               ),
                               const SizedBox(width: 8),
                               Text(
                                 '© 2024 Aradia Audiobook',
                                 style: TextStyle(
                                   fontSize: 14,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
                                 ),
                               ),
                             ],

@@ -171,24 +171,6 @@ class _RecommendationScreenState extends State<RecommendationScreen> {
     ],
   };
 
-  // Color mapping for main categories
-  final Map<String, Color> categoryColors = {
-    "Childrens": Colors.pink,
-    "Crime & Thriller": Colors.red,
-    "Culture & Heritage": Colors.orange,
-    "Fantasy & Sci-Fi": Colors.deepOrange,
-    "Health & Wellness": Colors.green,
-    "History & Politics": Colors.brown,
-    "Horror": Colors.black,
-    "Humor": Colors.yellow,
-    "Lifestyle": Colors.teal,
-    "Love & Romance": Colors.pink,
-    "Mystery & Suspense": Colors.red,
-    "Non-Fiction": Colors.orange,
-    "Science & Technology": Colors.deepOrange,
-    "Sports & Outdoors": Colors.green,
-  };
-
   Set<String> expandedCategories = {};
   Set<String> selectedGenres = {};
 
@@ -204,247 +186,89 @@ class _RecommendationScreenState extends State<RecommendationScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
     return Scaffold(
-      backgroundColor: Colors.grey[50],
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Header Section
-            Container(
-              padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Welcome to\nAradia Audiobooks!',
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: theme.primaryColor,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Choose at least 3 genres to personalize your experience:',
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: Colors.grey[600],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            // Genres List
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(24),
-                children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 12,
-                    children: genresMap.entries.expand((entry) {
-                      final category = entry.key;
-                      final genres = entry.value;
-                      final categoryColor =
-                          categoryColors[category] ?? Colors.grey;
-                      final isExpanded = expandedCategories.contains(category);
-
-                      // Create a list that starts with the main genre chip
-                      // and includes subgenres if expanded
-                      return [
-                        // Main genre chip
-                        FilterChip(
-                          label: Text(
-                            '$category +',
-                            style: TextStyle(
-                              color: isExpanded ? Colors.white : categoryColor,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          selected: isExpanded,
-                          onSelected: (selected) {
-                            setState(() {
-                              if (selected) {
-                                expandedCategories.add(category);
-                              } else {
-                                expandedCategories.remove(category);
-                              }
-                            });
-                          },
-                          backgroundColor: Colors.white,
-                          selectedColor: categoryColor,
-                          side: BorderSide(
-                            color: categoryColor.withValues(
-                                alpha: isExpanded ? 1 : 0.3),
-                            width: isExpanded ? 2 : 1,
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          showCheckmark: false,
-                          elevation: isExpanded ? 2 : 0,
-                        ),
-                        // If expanded, add all subgenres immediately after
-                        if (isExpanded)
-                          ...genres.map((genre) {
-                            final isSelected = selectedGenres.contains(genre);
-                            return FilterChip(
-                              label: Text(
-                                genre,
-                                style: TextStyle(
-                                  color:
-                                      isSelected ? Colors.white : categoryColor,
-                                  fontSize: 13,
-                                ),
-                              ),
-                              selected: isSelected,
-                              onSelected: (selected) {
-                                setState(() {
-                                  if (selected) {
-                                    selectedGenres.add(genre);
-                                  } else {
-                                    selectedGenres.remove(genre);
-                                  }
-                                });
-                              },
-                              backgroundColor: Colors.white,
-                              selectedColor: categoryColor,
-                              side: BorderSide(
-                                color: categoryColor.withValues(
-                                    alpha: isSelected ? 1 : 0.3),
-                                width: isSelected ? 2 : 1,
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                              showCheckmark: false,
-                              elevation: isSelected ? 2 : 0,
-                            );
-                          }),
-                      ];
-                    }).toList(),
-                  ),
-                ],
-              ),
-            ),
-            // Selected Genres Section
-            if (selectedGenres.isNotEmpty)
-              Container(
-                margin: const EdgeInsets.all(24),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 10,
-                      offset: const Offset(0, -2),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(Icons.bookmark_added, color: theme.primaryColor),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Selected Genres (${selectedGenres.length})',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (selectedGenres.isNotEmpty)
-                      Container(
-                        height: 50,
-                        margin: const EdgeInsets.only(top: 12),
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: selectedGenres.length,
-                          separatorBuilder: (context, index) =>
-                              const SizedBox(width: 8),
-                          itemBuilder: (context, index) {
-                            final genre = selectedGenres.elementAt(index);
-                            final category = genresMap.entries
-                                .firstWhere(
-                                    (entry) => entry.value.contains(genre))
-                                .key;
-                            final categoryColor =
-                                categoryColors[category] ?? Colors.grey;
-
-                            return Chip(
-                              label: Text(
-                                genre,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              onDeleted: () {
-                                setState(() {
-                                  selectedGenres.remove(genre);
-                                });
-                              },
-                              backgroundColor: categoryColor,
-                              deleteIconColor: Colors.white,
-                              elevation: 2,
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 8),
-                            );
-                          },
-                        ),
-                      ),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: selectedGenres.length >= 3
-                          ? () async {
-                              await _saveSelectedGenres();
-                              if (mounted && context.mounted) {
-                                context.go('/home');
-                              }
+        body: SafeArea(
+            child: Column(children: [
+      Padding(
+          padding: const EdgeInsets.fromLTRB(24, 32, 24, 20),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Your next great listen',
+                style: theme.textTheme.headlineLarge),
+            const SizedBox(height: 12),
+            Text('Choose at least 3 genres to personalize your experience.',
+                style: theme.textTheme.bodyLarge
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          ])),
+      Expanded(
+          child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Wrap(spacing: 8, runSpacing: 10, children: [
+                for (final category in genresMap.entries) ...[
+                  FilterChip(
+                      label: Text(
+                          '${category.key} ${expandedCategories.contains(category.key) ? '−' : '+'}'),
+                      selected: expandedCategories.contains(category.key),
+                      showCheckmark: false,
+                      onSelected: (expanded) => setState(() {
+                            if (expanded) {
+                              expandedCategories.add(category.key);
+                            } else {
+                              expandedCategories.remove(category.key);
                             }
-                          : null,
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size(double.infinity, 54),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        elevation: 2,
-                      ),
-                      child: Text(
-                        selectedGenres.length >= 3
-                            ? 'Continue to Homepage'
-                            : 'Select ${3 - selectedGenres.length} more genre${3 - selectedGenres.length == 1 ? '' : 's'}',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
+                          })),
+                  if (expandedCategories.contains(category.key))
+                    for (final genre in category.value)
+                      FilterChip(
+                          label: Text(genre),
+                          selected: selectedGenres.contains(genre),
+                          onSelected: (selected) => setState(() {
+                                if (selected) {
+                                  selectedGenres.add(genre);
+                                } else {
+                                  selectedGenres.remove(genre);
+                                }
+                              })),
+                ],
+              ]))),
+      Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            if (selectedGenres.isNotEmpty) ...[
+              Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text('Selected genres (${selectedGenres.length})',
+                      style: theme.textTheme.titleLarge)),
+              const SizedBox(height: 8),
+              SizedBox(
+                  height: 56,
+                  child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: selectedGenres.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      itemBuilder: (context, index) {
+                        final genre = selectedGenres.elementAt(index);
+                        return InputChip(
+                            label: Text(genre),
+                            onDeleted: () =>
+                                setState(() => selectedGenres.remove(genre)));
+                      })),
+              const SizedBox(height: 12),
+            ],
+            SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: selectedGenres.length < 3
+                      ? null
+                      : () async {
+                          await _saveSelectedGenres();
+                          if (context.mounted) context.go('/home');
+                        },
+                  child: Text(selectedGenres.length >= 3
+                      ? 'Continue to library'
+                      : 'Select ${3 - selectedGenres.length} more genre${selectedGenres.length == 2 ? '' : 's'}'),
+                )),
+          ])),
+    ])));
   }
 }

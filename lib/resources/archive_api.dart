@@ -9,6 +9,8 @@ import 'package:aradia/utils/app_logger.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 
+const _librivoxCollection = 'librivoxaudio';
+
 /// Fields we want back from Archive.org
 const _fields =
     "runtime,avg_rating,num_reviews,title,description,identifier,creator,date,downloads,subject,item_size,language";
@@ -256,16 +258,21 @@ const Map<String, List<String>> genresSubjectsJson = {
 };
 
 class ArchiveApi {
-  static final _responses = JsonResponseCache();
-  static Future<String> _getJson(String url) => _responses.get(url);
-  static void dispose() => _responses.close();
+  static final _sharedResponses = JsonResponseCache();
+  final JsonResponseCache _responses;
+
+  ArchiveApi({JsonResponseCache? responses})
+      : _responses = responses ?? _sharedResponses;
+
+  Future<String> _getJson(String url) => _responses.get(url);
+  static void dispose() => _sharedResponses.close();
 
   Future<Either<String, List<Audiobook>>> getLatestAudiobook(
     int page,
     int rows,
   ) async {
     final url = _buildAdvancedSearchUrl(
-      collection: 'librivoxaudio',
+      collection: _librivoxCollection,
       sortBy: 'addeddate',
       page: page,
       rows: rows,
@@ -278,7 +285,7 @@ class ArchiveApi {
     int rows,
   ) async {
     final url = _buildAdvancedSearchUrl(
-      collection: 'librivoxaudio',
+      collection: _librivoxCollection,
       sortBy: 'week',
       page: page,
       rows: rows,
@@ -291,7 +298,7 @@ class ArchiveApi {
     int rows,
   ) async {
     final url = _buildAdvancedSearchUrl(
-      collection: 'librivoxaudio',
+      collection: _librivoxCollection,
       sortBy: 'downloads',
       page: page,
       rows: rows,
@@ -312,7 +319,7 @@ class ArchiveApi {
         .join(' OR '); // join back with uppercase OR
 
     final url = _buildAdvancedSearchUrl(
-      collection: 'audio_bookspoetry',
+      collection: _librivoxCollection,
       extraQuery: 'subject:($genreQuery)',
       sortBy: sortBy,
       page: page,
@@ -366,15 +373,13 @@ class ArchiveApi {
     int page,
     int rows,
   ) async {
-    // Encode the free-form query to avoid breaking the `q` param.
-    final encoded = Uri.encodeComponent(searchQuery);
-    final lang = _languageQueryClause(); // may be empty
-
-    final q =
-        '$encoded+AND+collection:(audio_bookspoetry)${lang.isNotEmpty ? lang : ''}';
-
-    final url =
-        "https://archive.org/advancedsearch.php?q=$q&fl=$_fields&sort[]=downloads+desc&output=json&page=$page&rows=$rows";
+    final url = _buildAdvancedSearchUrl(
+      collection: _librivoxCollection,
+      extraQuery: searchQuery,
+      sortBy: 'downloads',
+      page: page,
+      rows: rows,
+    );
     AppLogger.debug('Search URL: $url', 'ArchiveApi');
     return _fetchAudiobooks(url);
   }

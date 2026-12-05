@@ -39,6 +39,7 @@ class _EqualizerDialogState extends State<EqualizerDialog> {
 
   Future<void> _initializeService() async {
     await _equalizerService.init();
+    if (!mounted) return;
     await _loadCurrentSettings();
   }
 

@@ -79,6 +79,12 @@ flutter_launcher_icons:
   min_sdk_android: 21
 
 flutter:
+  fonts:
+    - family: Lato
+      fonts:
+        - asset: assets/fonts/lato/Lato-Regular.ttf
+        - asset: assets/fonts/lato/Lato-Bold.ttf
+          weight: 700
   uses-material-design: true
   
   assets:

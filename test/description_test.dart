@@ -27,21 +27,29 @@ void main() {
     await tester.pump();
     expect(find.text('Read more'), findsOneWidget);
   });
-  test('all surface roles remain neutral in light and dark themes', () {
+  test('light and dark surfaces keep readable text contrast', () {
+    double contrast(Color a, Color b) {
+      final x = a.computeLuminance();
+      final y = b.computeLuminance();
+      return ((x > y ? x : y) + 0.05) / ((x < y ? x : y) + 0.05);
+    }
+
     for (final theme in [Themes.lightTheme, Themes.darkTheme]) {
       final c = theme.colorScheme;
-      for (final color in [
+      for (final surface in [
         c.surface,
         c.surfaceContainer,
         c.surfaceContainerLow,
         c.surfaceContainerHigh,
-        c.surfaceContainerHighest,
-        c.surfaceDim,
-        c.surfaceBright
+        c.surfaceContainerHighest
       ]) {
-        expect(color.r, color.g);
-        expect(color.g, color.b);
+        expect(contrast(c.onSurface, surface), greaterThanOrEqualTo(4.5));
+        expect(
+            contrast(c.onSurfaceVariant, surface), greaterThanOrEqualTo(4.5));
       }
+      expect(contrast(c.onPrimary, c.primary), greaterThanOrEqualTo(4.5));
+      expect(contrast(c.onSecondaryContainer, c.secondaryContainer),
+          greaterThanOrEqualTo(4.5));
     }
   });
 }

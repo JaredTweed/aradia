@@ -1,6 +1,7 @@
+import 'package:aradia/widgets/library_search_field.dart';
 import 'package:aradia/resources/designs/app_colors.dart';
 import 'package:aradia/screens/home/widgets/favourite_section.dart';
-import 'package:aradia/screens/home/widgets/local_imports_section.dart';
+import 'package:aradia/screens/download_audiobook/downloads_page.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -56,52 +57,30 @@ class _HomeState extends State<Home> {
 
     return Scaffold(
       appBar: AppBar(
-        elevation: 0,
-        centerTitle: true,
-        title: Text(
-          'Aradia',
-          style: GoogleFonts.ubuntu(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.2,
-          ),
-        ),
+        toolbarHeight: 80,
+        titleSpacing: 16,
+        title: LibrarySearchField(
+            readOnly: true, onTap: () => context.push('/search')),
         actions: [
-          AppBarActions(
-            onSettingsPressed: () => context.push('/settings'),
-          ),
+          AppBarActions(onSettingsPressed: () => context.push('/settings')),
+          const SizedBox(width: 8),
         ],
       ),
       body: CustomScrollView(
         slivers: [
           // --- Welcome section ---
-          SliverToBoxAdapter(
-            child: WelcomeSection(theme: theme),
-          ),
+          SliverToBoxAdapter(child: WelcomeSection(theme: theme)),
           // --- Recently Played section ---
-          SliverToBoxAdapter(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 290),
-              child: const HistorySection(),
-            ),
-          ),
-          // --- Local imports section ---
-          SliverToBoxAdapter(
-            child: LocalImportsSection(),
-          ),
+          const SliverToBoxAdapter(child: HistorySection()),
+          // Downloads use the same actions as the full download manager.
+          SliverToBoxAdapter(child: DownloadsPage(embedded: true)),
           // --- Favourite section ---
-          SliverToBoxAdapter(
-            child: FavouriteSection(),
-          ),
+          SliverToBoxAdapter(child: FavouriteSection()),
           // --- Recommended genres section ---
-          SliverToBoxAdapter(
-            child: const RecommendedBooksSection(),
-          ),
+          SliverToBoxAdapter(child: const RecommendedBooksSection()),
 
           // --- Featured sections (popular and trending this week) ---
-          SliverToBoxAdapter(
-            child: _buildFeaturedSections(),
-          ),
+          SliverToBoxAdapter(child: _buildFeaturedSections()),
 
           // --- Genres ---
           SliverToBoxAdapter(
@@ -109,10 +88,7 @@ class _HomeState extends State<Home> {
               padding: const EdgeInsets.all(16),
               child: Text(
                 'Browse Genres',
-                style: GoogleFonts.ubuntu(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: theme.textTheme.headlineSmall,
               ),
             ),
           ),
@@ -172,8 +148,8 @@ class _HomeState extends State<Home> {
         children: [
           const SizedBox(height: 16),
           Text(
-            'Or Go To Search, Choose Subjects button And Search Your Favorite Genre/s',
-            style: GoogleFonts.ubuntu(
+            'Use the search bar above to find books by title, author, or genre.',
+            style: GoogleFonts.lato(
               fontSize: 12,
               fontWeight: FontWeight.bold,
             ),

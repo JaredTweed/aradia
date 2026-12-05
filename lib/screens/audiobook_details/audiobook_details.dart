@@ -92,10 +92,7 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
       appBar: AppBar(
         title: Text(
           widget.audiobook.title,
-          style: GoogleFonts.ubuntu(
-            fontSize: 18,
-            fontWeight: FontWeight.w500,
-          ),
+          style: Theme.of(context).textTheme.titleLarge,
         ),
         actions: [
           BlocConsumer<AudiobookDetailsBloc, AudiobookDetailsState>(
@@ -108,13 +105,12 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
               if (state is AudiobookDetailsFavourite) {
                 return IconButton(
                   icon: state.isFavourite
-                      ? const Icon(
-                          Icons.favorite,
-                          color: Colors.red,
-                          size: 30,
-                        )
-                      : const Icon(Icons.favorite_border,
-                          color: Colors.red, size: 30),
+                      ? Icon(Icons.favorite,
+                          color: Theme.of(context).colorScheme.primary,
+                          size: 28)
+                      : Icon(Icons.favorite_border,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          size: 28),
                   onPressed: () {
                     _audiobookDetailsBloc
                         .add(FavouriteIconButtonClicked(widget.audiobook));
@@ -151,40 +147,39 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
               );
             } else if (state is AudiobookDetailsLoaded) {
               return Padding(
-                padding: const EdgeInsets.all(8.0),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Center(
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(28),
                         child: LowAndHighImage(
                           lowQImage: widget.audiobook.lowQCoverImage,
-                          highQImage: state.audiobookFiles[0].highQCoverImage,
-                          height: 200,
-                          width: 200,
+                          highQImage: state.audiobookFiles.isEmpty
+                              ? null
+                              : state.audiobookFiles.first.highQCoverImage,
+                          height: 230,
+                          width: 230,
                         ),
                       ),
                     ),
                     const SizedBox(height: 10),
                     Container(
-                      width: 200,
-                      alignment: Alignment.center,
+                      width: double.infinity,
+                      alignment: Alignment.centerLeft,
                       child: Text(
                         widget.audiobook.title,
-                        textAlign: TextAlign.center,
+                        textAlign: TextAlign.start,
                         softWrap: true,
-                        style: GoogleFonts.ubuntu(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                        ),
+                        style: Theme.of(context).textTheme.headlineSmall,
                       ),
                     ),
                     const SizedBox(height: 5),
                     Text(
                       widget.audiobook.author ?? 'N/A',
-                      style: GoogleFonts.ubuntu(
+                      style: GoogleFonts.lato(
                         fontSize: 13,
                         fontWeight: FontWeight.w400,
                       ),
@@ -192,7 +187,7 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
                     if (widget.audiobook.origin == 'librivox')
                       Text(
                         "Downloads : ${widget.audiobook.downloads != null ? widget.audiobook.downloads! > 999 ? widget.audiobook.downloads! > 999999 ? "${(widget.audiobook.downloads! / 1000000).toStringAsFixed(1)}M" : "${(widget.audiobook.downloads! / 1000).toStringAsFixed(1)}K" : widget.audiobook.downloads.toString() : "N/A"}",
-                        style: GoogleFonts.ubuntu(
+                        style: GoogleFonts.lato(
                           fontSize: 13,
                           fontWeight: FontWeight.w400,
                         ),
@@ -204,7 +199,7 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
                       ),
                     const SizedBox(height: 10),
                     Card(
-                      color: const Color.fromRGBO(204, 119, 34, 1),
+                      color: Theme.of(context).colorScheme.primaryContainer,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8.0),
                         child: Row(
@@ -224,7 +219,10 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
                               Container(
                                 height: 40,
                                 width: 1,
-                                color: Colors.white.withValues(alpha: 0.5),
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onPrimaryContainer
+                                    .withValues(alpha: 0.2),
                                 margin:
                                     const EdgeInsets.symmetric(horizontal: 8),
                               ),
@@ -278,11 +276,12 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
                                             );
                                           }
                                         },
-                                  icon: const Icon(
-                                    Ionicons.play,
-                                    size: 40,
-                                    color: Colors.white,
-                                  ),
+                                  tooltip: 'Play audiobook',
+                                  icon: Icon(Ionicons.play,
+                                      size: 36,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onPrimaryContainer),
                                 ),
                               ),
                             ),
@@ -296,13 +295,8 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
                       children: [
                         if (DescriptionText.hasDescription(
                             widget.audiobook.description)) ...[
-                          const Text(
-                            'Description',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                          Text('Description',
+                              style: Theme.of(context).textTheme.titleLarge),
                           const SizedBox(height: 10),
                           DescriptionText(
                             description: widget.audiobook.description ?? 'N/A',
@@ -317,10 +311,7 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
                             children: [
                               Text(
                                 "Chapters",
-                                style: GoogleFonts.ubuntu(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                                style: Theme.of(context).textTheme.titleLarge,
                               ),
                               ListView.builder(
                                 itemCount: state.audiobookFiles.length,
@@ -335,7 +326,7 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
                                       title: Text(
                                         state.audiobookFiles[index].title ??
                                             'N/A',
-                                        style: GoogleFonts.ubuntu(
+                                        style: GoogleFonts.lato(
                                           fontSize: 15,
                                           fontWeight: FontWeight.w500,
                                         ),
@@ -345,7 +336,7 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
                                             child: Text(
                                           state.audiobookFiles[index]
                                               .durationLabel,
-                                          style: GoogleFonts.ubuntu(
+                                          style: GoogleFonts.lato(
                                             fontSize: 13,
                                             fontWeight: FontWeight.w500,
                                           ),
@@ -407,7 +398,7 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
                                 child: Chip(
                                   label: Text(
                                     widget.audiobook.subject![index],
-                                    style: GoogleFonts.ubuntu(
+                                    style: GoogleFonts.lato(
                                       fontSize: 13,
                                     ),
                                   ),

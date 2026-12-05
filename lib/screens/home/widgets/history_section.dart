@@ -6,7 +6,6 @@ import 'package:aradia/resources/services/audio_handler_provider.dart';
 import 'package:aradia/resources/services/local/cover_image_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hive/hive.dart';
 import 'package:ionicons/ionicons.dart';
 import 'package:provider/provider.dart';
 import 'package:we_slide/we_slide.dart';
@@ -22,22 +21,8 @@ class HistorySection extends StatefulWidget {
 
 class _HistorySectionState extends State<HistorySection> {
   final HistoryOfAudiobook historyOfAudiobook = HistoryOfAudiobook();
-  late Box<dynamic> playingAudiobookDetailsBox;
-  late AudioHandlerProvider audioHandlerProvider;
-  late WeSlideController _weSlideController;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    audioHandlerProvider = Provider.of<AudioHandlerProvider>(context);
-    _weSlideController = Provider.of<WeSlideController>(context);
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    playingAudiobookDetailsBox = Hive.box('playing_audiobook_details_box');
-  }
+  AudioHandlerProvider get audioHandlerProvider =>
+      context.read<AudioHandlerProvider>();
 
   // Helper: seconds for a file whether it's a full file (length in seconds)
   // or a chapter slice (durationMs in milliseconds).
@@ -64,36 +49,6 @@ class _HistorySectionState extends State<HistorySection> {
     } else {
       return '${completedMinutes.toStringAsFixed(0)}m / ${totalMinutes.toStringAsFixed(0)}m';
     }
-  }
-
-  Widget _buildEmptyState() {
-    return Container(
-      height: 235,
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.history, size: 48, color: Colors.grey[400]),
-            const SizedBox(height: 16),
-            Text(
-              'No listening history yet',
-              style: GoogleFonts.ubuntu(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Colors.grey[600],
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              "Start listening to audiobooks and they'll appear here",
-              textAlign: TextAlign.center,
-              style: GoogleFonts.ubuntu(fontSize: 14, color: Colors.grey[500]),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   // Uses the centralized cover resolver/provider so History shows the same cover
@@ -127,7 +82,7 @@ class _HistorySectionState extends State<HistorySection> {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(24),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -166,7 +121,7 @@ class _HistorySectionState extends State<HistorySection> {
                   hist.index, hist.position);
             }
             await handler.play();
-            if (mounted) _weSlideController.show();
+            if (mounted) context.read<WeSlideController>().show();
           } catch (_) {
             if (!mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
@@ -183,18 +138,20 @@ class _HistorySectionState extends State<HistorySection> {
               return AlertDialog(
                 title: Text(
                   'Delete History',
-                  style: GoogleFonts.ubuntu(fontWeight: FontWeight.bold),
+                  style: GoogleFonts.lato(fontWeight: FontWeight.bold),
                 ),
                 content: Text(
                   'Do you want to delete this audiobook from history?',
-                  style: GoogleFonts.ubuntu(),
+                  style: GoogleFonts.lato(),
                 ),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
                     child: Text(
                       'Cancel',
-                      style: GoogleFonts.ubuntu(color: Colors.grey[600]),
+                      style: GoogleFonts.lato(
+                          color:
+                              Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                   ),
                   TextButton(
@@ -209,21 +166,21 @@ class _HistorySectionState extends State<HistorySection> {
                             return AlertDialog(
                               title: Text(
                                 'Cannot Delete',
-                                style: GoogleFonts.ubuntu(
+                                style: GoogleFonts.lato(
                                   fontWeight: FontWeight.bold,
                                   color: AppColors.primaryColor,
                                 ),
                               ),
                               content: Text(
                                 "This audiobook is currently playing. Can't delete it from history.",
-                                style: GoogleFonts.ubuntu(),
+                                style: GoogleFonts.lato(),
                               ),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.of(context).pop(),
                                   child: Text(
                                     'OK',
-                                    style: GoogleFonts.ubuntu(
+                                    style: GoogleFonts.lato(
                                       color: AppColors.primaryColor,
                                     ),
                                   ),
@@ -241,7 +198,7 @@ class _HistorySectionState extends State<HistorySection> {
                     },
                     child: Text(
                       'Delete',
-                      style: GoogleFonts.ubuntu(
+                      style: GoogleFonts.lato(
                         color: AppColors.primaryColor,
                       ),
                     ),
@@ -257,7 +214,7 @@ class _HistorySectionState extends State<HistorySection> {
             // Cover + progress bar + origin badge
             Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.1),
@@ -269,7 +226,7 @@ class _HistorySectionState extends State<HistorySection> {
               child: Stack(
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(24),
                     child: SizedBox(
                       height: 175,
                       width: 175,
@@ -332,7 +289,7 @@ class _HistorySectionState extends State<HistorySection> {
             const SizedBox(height: 12),
             Text(
               item.audiobook.title,
-              style: GoogleFonts.ubuntu(
+              style: GoogleFonts.lato(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
               ),
@@ -351,7 +308,7 @@ class _HistorySectionState extends State<HistorySection> {
                   ),
                   child: Text(
                     'Chapter ${item.index + 1}',
-                    style: GoogleFonts.ubuntu(
+                    style: GoogleFonts.lato(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                       color: AppColors.primaryColor,
@@ -366,9 +323,9 @@ class _HistorySectionState extends State<HistorySection> {
                       totalTimeSeconds,
                       completedSecondsBeforeIndex,
                     ),
-                    style: GoogleFonts.ubuntu(
+                    style: GoogleFonts.lato(
                       fontSize: 12,
-                      color: Colors.grey[600],
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -394,57 +351,36 @@ class _HistorySectionState extends State<HistorySection> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-          child: Row(
-            children: [
-              Text(
-                'Recently Played',
-                style: GoogleFonts.ubuntu(
-                    fontSize: 20, fontWeight: FontWeight.bold),
-              )
-            ],
-          ),
-        ),
-        StreamBuilder(
-          stream: historyOfAudiobook.historyStream,
-          builder: (context, snapshot) {
-            if (snapshot.data == null) return _buildEmptyState();
-
-            final historyItems = snapshot.data as List<HistoryOfAudiobookItem>;
-            if (historyItems.isEmpty) return _buildEmptyState();
-
-            return SizedBox(
-              height: 235,
+    return StreamBuilder<List<HistoryOfAudiobookItem>>(
+      stream: historyOfAudiobook.historyStream,
+      initialData: historyOfAudiobook.getHistory(),
+      builder: (context, snapshot) {
+        final items = snapshot.data ?? [];
+        if (items.isEmpty) return const SizedBox.shrink();
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+              child: Text('Recently Played',
+                  style: Theme.of(context).textTheme.headlineSmall)),
+          SizedBox(
+              height:
+                  175 + MediaQuery.textScalerOf(context).scale(16) * 4.5 + 24,
               child: ListView.builder(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 scrollDirection: Axis.horizontal,
-                itemCount: historyItems.length,
+                itemCount: items.length,
                 itemBuilder: (context, index) {
-                  final item = historyItems[index];
-
-                  // Total book duration (seconds) — supports chapter slices.
-                  final double totalSecs = item.audiobookFiles.fold(
-                    0.0,
-                    (sum, f) => sum + _secondsForFile(f),
-                  );
-
-                  // Seconds completed across all tracks prior to the current one.
-                  double completedSecs = 0;
-                  for (int i = 0; i < item.index; i++) {
-                    completedSecs += _secondsForFile(item.audiobookFiles[i]);
-                  }
-
-                  return _buildHistoryItem(item, totalSecs, completedSecs);
+                  final item = items[index];
+                  final total = item.audiobookFiles
+                      .fold(0.0, (sum, f) => sum + _secondsForFile(f));
+                  final completed = item.audiobookFiles
+                      .take(item.index)
+                      .fold(0.0, (sum, f) => sum + _secondsForFile(f));
+                  return _buildHistoryItem(item, total, completed);
                 },
-              ),
-            );
-          },
-        ),
-      ],
+              )),
+        ]);
+      },
     );
   }
 }

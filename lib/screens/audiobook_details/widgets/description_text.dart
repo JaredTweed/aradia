@@ -31,7 +31,7 @@ class _DescriptionTextState extends State<DescriptionText> {
     if (!DescriptionText.hasDescription(description)) {
       return const SizedBox.shrink();
     }
-    final style = GoogleFonts.ubuntu(fontSize: 13);
+    final style = GoogleFonts.lato(fontSize: 15, height: 1.5);
     return LayoutBuilder(builder: (context, constraints) {
       final painter = TextPainter(
           text: TextSpan(text: description, style: style),

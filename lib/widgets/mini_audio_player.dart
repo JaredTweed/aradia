@@ -15,16 +15,12 @@ import 'package:we_slide/we_slide.dart';
 class MiniAudioPlayer extends StatefulWidget {
   final Box<dynamic> playingAudiobookDetailsBox;
   final StatefulNavigationShell navigationShell;
-  final BottomNavigationBar bottomNavigationBar;
-  final double bottomNavBarSize;
   final bool isKeyboardOpen;
 
   const MiniAudioPlayer({
     super.key,
     required this.playingAudiobookDetailsBox,
     required this.navigationShell,
-    required this.bottomNavigationBar,
-    required this.bottomNavBarSize,
     required this.isKeyboardOpen,
   });
 
@@ -86,130 +82,158 @@ class _MiniAudioPlayerState extends State<MiniAudioPlayer> {
     final handler = context.watch<AudioHandlerProvider>().audioHandler;
 
     final panelMaxSize = MediaQuery.of(context).size.height;
-    final footerHeight = keyboardOpen ? 0.0 : widget.bottomNavBarSize;
-    final footer =
-        keyboardOpen ? const SizedBox.shrink() : widget.bottomNavigationBar;
-    final panelMin = keyboardOpen ? 0.0 : (68 + widget.bottomNavBarSize);
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final panelMin = keyboardOpen ? 0.0 : 68.0 + bottomInset;
 
     return WeSlide(
       controller: weSlideController,
       panelMinSize: panelMin,
       panelMaxSize: panelMaxSize,
-      footerHeight: footerHeight,
-      footer: footer,
-      body: widget.navigationShell,
-      panel: const AudiobookPlayer(),
+      footerHeight: 0,
+      footer: const SizedBox.shrink(),
+      body: ExcludeSemantics(
+          excluding: weSlideController.isOpened, child: widget.navigationShell),
+      panel: ExcludeSemantics(
+          excluding: !weSlideController.isOpened,
+          child: const AudiobookPlayer()),
       panelHeader: Offstage(
         offstage: keyboardOpen,
-        child: Container(
-          height: 68,
-          color: Theme.of(context).colorScheme.surfaceContainerHigh,
-          child: Column(
-            children: [
-              Expanded(
-                child: StreamBuilder<MediaItem?>(
-                  stream: handler.mediaItem,
-                  builder: (context, snapshot) {
-                    final mediaItem = snapshot.data;
-                    if (mediaItem == null) return const SizedBox.shrink();
+        child: ExcludeSemantics(
+          excluding: weSlideController.isOpened,
+          child: Semantics(
+            button: true,
+            label: 'Open player',
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: weSlideController.show,
+              child: Container(
+                height: 68 + bottomInset,
+                padding: EdgeInsets.only(bottom: bottomInset),
+                decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                    borderRadius:
+                        const BorderRadius.vertical(top: Radius.circular(24))),
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: StreamBuilder<MediaItem?>(
+                        stream: handler.mediaItem,
+                        builder: (context, snapshot) {
+                          final mediaItem = snapshot.data;
+                          if (mediaItem == null) return const SizedBox.shrink();
 
-                    // Determine if this is a single-track book based on what we saved in Hive
-                    final box = widget.playingAudiobookDetailsBox;
-                    final filesDyn = box.get('audiobookFiles') as List?;
-                    final isSingleTrack = (filesDyn?.length ?? 0) <= 1;
+                          // Determine if this is a single-track book based on what we saved in Hive
+                          final box = widget.playingAudiobookDetailsBox;
+                          final filesDyn = box.get('audiobookFiles') as List?;
+                          final isSingleTrack = (filesDyn?.length ?? 0) <= 1;
 
-                    // Resolve author (prefer from our stored Audiobook, fall back to MediaItem.artist)
-                    String? author;
-                    final audiobookMap = box.get('audiobook');
-                    if (audiobookMap != null) {
-                      author = Audiobook.fromMap(audiobookMap).author;
-                    }
-                    final secondaryLine = isSingleTrack
-                        ? (author ?? mediaItem.artist ?? '')
-                        : mediaItem.title;
+                          // Resolve author (prefer from our stored Audiobook, fall back to MediaItem.artist)
+                          String? author;
+                          final audiobookMap = box.get('audiobook');
+                          if (audiobookMap != null) {
+                            author = Audiobook.fromMap(audiobookMap).author;
+                          }
+                          final secondaryLine = isSingleTrack
+                              ? (author ?? mediaItem.artist ?? '')
+                              : mediaItem.title;
 
-                    return Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Expanded(
-                              child: Row(
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(6),
-                                child: _coverImage(mediaItem),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    // First line: keep the book title (album)
-                                    Text(
-                                      mediaItem.album ?? "",
-                                      style: TextStyle(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onSurface),
-                                      overflow: TextOverflow.ellipsis,
-                                      maxLines: 1,
-                                    ),
-                                    // Second line: either the track title (multi-track) or the author (single-track)
-                                    Text(
-                                      secondaryLine,
-                                      style: TextStyle(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onSurface),
-                                      overflow: TextOverflow.ellipsis,
-                                      maxLines: 1,
-                                    ),
-                                  ],
+                          return Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(12),
+                                        child: _coverImage(mediaItem),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            // First line: keep the book title (album)
+                                            Text(
+                                              mediaItem.album ?? "",
+                                              style: TextStyle(
+                                                color: Theme.of(
+                                                  context,
+                                                ).colorScheme.onSurface,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                              maxLines: 1,
+                                            ),
+                                            // Second line: either the track title (multi-track) or the author (single-track)
+                                            Text(
+                                              secondaryLine,
+                                              style: TextStyle(
+                                                color: Theme.of(
+                                                  context,
+                                                ).colorScheme.onSurface,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                              maxLines: 1,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
-                          )),
-                          StreamBuilder<PlaybackState>(
-                            stream: handler.playbackState,
-                            builder: (context, s) {
-                              final st = s.data;
-                              final loading = st?.processingState ==
-                                      AudioProcessingState.loading ||
-                                  st?.processingState ==
-                                      AudioProcessingState.buffering;
-                              if (loading) {
-                                return const SizedBox(
-                                    width: 48,
-                                    height: 48,
-                                    child: Padding(
-                                      padding: EdgeInsets.all(12),
-                                      child: CircularProgressIndicator(
-                                          color: AppColors.primaryColor,
-                                          strokeWidth: 2),
-                                    ));
-                              }
-                              final playing = st?.playing ?? false;
-                              return IconButton(
-                                icon: Icon(
-                                  playing ? Icons.pause : Icons.play_arrow,
-                                  color:
-                                      Theme.of(context).colorScheme.onSurface,
+                                StreamBuilder<PlaybackState>(
+                                  stream: handler.playbackState,
+                                  builder: (context, s) {
+                                    final st = s.data;
+                                    final loading = st?.processingState ==
+                                            AudioProcessingState.loading ||
+                                        st?.processingState ==
+                                            AudioProcessingState.buffering;
+                                    if (loading) {
+                                      return const SizedBox(
+                                        width: 48,
+                                        height: 48,
+                                        child: Padding(
+                                          padding: EdgeInsets.all(12),
+                                          child: CircularProgressIndicator(
+                                            color: AppColors.primaryColor,
+                                            strokeWidth: 2,
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                    final playing = st?.playing ?? false;
+                                    return IconButton(
+                                      tooltip: playing ? 'Pause' : 'Play',
+                                      icon: Icon(
+                                        playing
+                                            ? Icons.pause
+                                            : Icons.play_arrow,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onSurface,
+                                      ),
+                                      onPressed: () => playing
+                                          ? handler.pause()
+                                          : handler.play(),
+                                    );
+                                  },
                                 ),
-                                onPressed: () =>
-                                    playing ? handler.pause() : handler.play(),
-                              );
-                            },
-                          ),
-                        ],
+                              ],
+                            ),
+                          );
+                        },
                       ),
-                    );
-                  },
+                    ),
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),

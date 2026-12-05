@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   // Primary color for highlights or buttons
-  static const Color primaryColor = Color.fromRGBO(204, 119, 34, 1); // #CC7722
+  static const Color primaryColor = Color(0xFF4B6F9C); // #CC7722
 
   // Background colors
   static const Color scaffoldBackgroundColor =
-      Color.fromRGBO(245, 245, 245, 1); // #F5F5F5
+      Color(0xFFF9F9FF); // #F5F5F5
   static const Color darkScaffoldBackgroundColor =
-      Color.fromRGBO(13, 13, 13, 1); // #222222
+      Color(0xFF0D0F13); // #222222
 
   // Text colors
   static const Color textColor = Color.fromRGBO(34, 34, 34, 1); // #222222
@@ -21,11 +21,11 @@ class AppColors {
   static const Color iconColorLight =
       Color.fromRGBO(34, 34, 34, 1); // Dark icon color
   static const Color buttonColor =
-      Color.fromRGBO(204, 119, 34, 1); // Matches primary color
+      Color(0xFF4B6F9C); // Matches primary color
 
   // Card colors
   static const Color cardColor =
-      Color.fromRGBO(40, 40, 40, 1); // #282828 for card background
+      Color(0xFF191C23); // #282828 for card background
   static const Color cardColorLight = Color(0xFFFFFFFF); // White for cards
 
   // Divider colors
@@ -34,12 +34,12 @@ class AppColors {
 
   // ListTile colors
   static const Color listTileBackground =
-      Color.fromRGBO(48, 48, 48, 1); // #303030
+      Color(0xFF20232B); // #303030
   static const Color listTileTitleColor =
       Color.fromRGBO(245, 245, 245, 1); // #F5F5F5
   static const Color listTileSubtitleColor =
       Color.fromRGBO(200, 200, 200, 1); // #C8C8C8
   static const Color listTileBackgroundLight = Color(0xFFF0F0F0); // Tile color
   static const Color subtitleTextColorLight = Color(0xFF757575); // Subtle gray
-  static const Color lightOrange = Color.fromRGBO(204, 119, 34, 0.1);
+  static const Color lightOrange = Color(0x1A7594C8);
 }

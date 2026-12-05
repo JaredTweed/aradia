@@ -2,7 +2,6 @@ import 'package:aradia/widgets/low_and_high_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:aradia/resources/designs/app_colors.dart';
 import 'package:aradia/resources/models/audiobook.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:aradia/widgets/rating_widget.dart';
@@ -29,14 +28,15 @@ class AudiobookItem extends StatelessWidget {
       child: Card(
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(
-            Radius.circular(8),
+            Radius.circular(24),
           ),
         ),
         child: InkWell(
           borderRadius: const BorderRadius.all(
-            Radius.circular(8),
+            Radius.circular(24),
           ),
-          splashColor: AppColors.primaryColor,
+          splashColor:
+              Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
           splashFactory: InkRipple.splashFactory,
           onLongPress: onLongPressed,
           onTap: () {
@@ -54,8 +54,8 @@ class AudiobookItem extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(8),
-                  topRight: Radius.circular(8),
+                  topLeft: Radius.circular(24),
+                  topRight: Radius.circular(24),
                 ),
                 child: LowAndHighImage(
                   lowQImage: audiobook.lowQCoverImage,
@@ -78,18 +78,16 @@ class AudiobookItem extends StatelessWidget {
                       width: width,
                       child: Text(
                         audiobook.title,
-                        style: GoogleFonts.ubuntu(
-                          textStyle: const TextStyle(
+                        style: const TextStyle(
+                            fontFamily: 'serif',
                             overflow: TextOverflow.ellipsis,
-                            fontSize: 14,
-                          ),
-                        ),
+                            fontSize: 15),
                         maxLines: 1,
                       ),
                     ),
                     Text(
                       audiobook.author ?? 'Unknown',
-                      style: GoogleFonts.ubuntu(
+                      style: GoogleFonts.lato(
                         textStyle: const TextStyle(
                           overflow: TextOverflow.ellipsis,
                           fontSize: 12,
@@ -114,7 +112,7 @@ class AudiobookItem extends StatelessWidget {
                             ),
                             Text(
                               audiobook.language ?? 'N/A',
-                              style: GoogleFonts.ubuntu(
+                              style: GoogleFonts.lato(
                                 textStyle: const TextStyle(
                                   overflow: TextOverflow.ellipsis,
                                   fontSize: 12,

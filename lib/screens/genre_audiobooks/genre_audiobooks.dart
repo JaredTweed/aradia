@@ -24,10 +24,14 @@ class GenreAudiobooksScreen extends StatelessWidget {
           appBar: AppBar(
             title: Text('${_capitalizeFirstLetter(genre)} Audiobooks'),
             bottom: TabBar(
-              indicatorColor: AppColors.primaryColor,
-              labelColor: Theme.of(context).brightness == Brightness.dark
-                  ? Colors.white
-                  : Colors.black,
+              indicator: BoxDecoration(
+                  color: Theme.of(context).colorScheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(32)),
+              indicatorSize: TabBarIndicatorSize.tab,
+              dividerColor: Colors.transparent,
+              labelColor: Theme.of(context).colorScheme.onSecondaryContainer,
+              unselectedLabelColor:
+                  Theme.of(context).colorScheme.onSurfaceVariant,
               tabs: [
                 Tab(text: 'Popular'),
                 Tab(text: 'Weekly'),

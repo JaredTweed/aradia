@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:aradia/resources/models/audiobook.dart';
 import 'package:aradia/widgets/audiobook_item.dart';
 
@@ -36,15 +35,12 @@ class _FavouriteSectionState extends State<FavouriteSection> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
               child: Row(
                 children: [
                   Text(
                     'Favourites',
-                    style: GoogleFonts.ubuntu(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: Theme.of(context).textTheme.headlineSmall,
                   ),
                 ],
               ),

@@ -303,14 +303,14 @@ class _DownloadButtonState extends State<DownloadButton> {
               height: 50,
               child: CircularProgressIndicator(
                 value: _progress,
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.onPrimaryContainer,
                 strokeWidth: 3,
               ),
             ),
             Text(
               '${(_progress * 100).toInt()}%',
-              style: GoogleFonts.ubuntu(
-                color: Colors.white,
+              style: GoogleFonts.lato(
+                color: Theme.of(context).colorScheme.onPrimaryContainer,
                 fontSize: 12,
               ),
             ),
@@ -322,10 +322,10 @@ class _DownloadButtonState extends State<DownloadButton> {
     return IconButton(
       tooltip: 'Manage chapter downloads',
       onPressed: _openChapterManager,
-      icon: const Icon(
+      icon: Icon(
         Icons.download,
-        size: 50,
-        color: Colors.white,
+        size: 32,
+        color: Theme.of(context).colorScheme.onPrimaryContainer,
       ),
     );
   }
