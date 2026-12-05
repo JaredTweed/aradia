@@ -153,21 +153,31 @@ class _TrackSelectionDialogState extends State<TrackSelectionDialog> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 itemBuilder: (context, index) {
                   final current = index == _currentTrackIndex;
-                  return ListTile(
-                    selected: current,
-                    selectedTileColor: colors.secondaryContainer,
-                    selectedColor: colors.onSecondaryContainer,
-                    leading: Icon(
-                        current ? Icons.play_arrow : Icons.music_note_outlined),
-                    title: Text(
-                        _audiobookFiles[index].title ?? 'Chapter ${index + 1}'),
-                    subtitle: Text(_getTrackDurationText(index)),
-                    trailing:
-                        current ? const Icon(Icons.check_circle_outline) : null,
-                    onTap: () {
-                      if (!current) widget.audioHandler.skipToQueueItem(index);
-                      Navigator.of(context).pop();
-                    },
+                  return Material(
+                    color:
+                        current ? colors.primaryContainer : Colors.transparent,
+                    borderRadius: const BorderRadius.all(Radius.circular(16)),
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      selected: current,
+                      selectedColor: colors.onPrimaryContainer,
+                      leading: Icon(
+                        current ? Icons.play_arrow : Icons.music_note_outlined,
+                      ),
+                      title: Text(
+                        _audiobookFiles[index].title ?? 'Chapter ${index + 1}',
+                      ),
+                      subtitle: Text(_getTrackDurationText(index)),
+                      trailing: current
+                          ? const Icon(Icons.check_circle_outline)
+                          : null,
+                      onTap: () {
+                        if (!current) {
+                          widget.audioHandler.skipToQueueItem(index);
+                        }
+                        Navigator.of(context).pop();
+                      },
+                    ),
                   );
                 },
               )),

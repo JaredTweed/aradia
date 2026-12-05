@@ -35,10 +35,11 @@ class Themes {
       textTheme: text,
       scaffoldBackgroundColor: colors.surface,
       appBarTheme: AppBarTheme(
-        backgroundColor: colors.surface,
+        backgroundColor: WidgetStateColor.resolveWith((states) =>
+            states.contains(WidgetState.scrolledUnder)
+                ? colors.surfaceContainer
+                : colors.surface),
         foregroundColor: colors.onSurface,
-        scrolledUnderElevation: 3,
-        surfaceTintColor: colors.surfaceTint,
         titleTextStyle: text.titleLarge,
       ),
       cardTheme: const CardThemeData(
@@ -80,7 +81,22 @@ class Themes {
         // ignore: deprecated_member_use
         year2023: false,
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith((states) =>
+              states.contains(WidgetState.selected) &&
+                      !states.contains(WidgetState.disabled)
+                  ? colors.primaryContainer
+                  : null),
+          foregroundColor: WidgetStateProperty.resolveWith((states) =>
+              states.contains(WidgetState.selected) &&
+                      !states.contains(WidgetState.disabled)
+                  ? colors.onPrimaryContainer
+                  : null),
+        ),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        linearTrackColor: colors.surfaceContainerHighest,
         // ignore: deprecated_member_use
         year2023: false,
       ),

@@ -79,14 +79,7 @@ class _HistorySectionState extends State<HistorySection> {
       height: size,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Theme.of(context).colorScheme.primaryContainer,
-            Theme.of(context).colorScheme.secondaryContainer,
-          ],
-        ),
+        color: Theme.of(context).colorScheme.primaryContainer,
       ),
       child: Icon(Icons.headphones,
           color: Theme.of(context).colorScheme.onPrimaryContainer, size: 42),

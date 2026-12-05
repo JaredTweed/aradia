@@ -7,6 +7,10 @@ class AppBarActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton.filledTonal(
+        style: IconButton.styleFrom(
+          backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+          foregroundColor: Theme.of(context).colorScheme.onSurface,
+        ),
         onPressed: onSettingsPressed,
         tooltip: 'Settings',
         icon: const Icon(Icons.settings_outlined),

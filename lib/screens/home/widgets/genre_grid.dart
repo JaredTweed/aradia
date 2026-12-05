@@ -28,7 +28,7 @@ class GenreGrid extends StatelessWidget {
 
   Widget _buildGenreChip(BuildContext context, String genre) {
     return Material(
-      color: Theme.of(context).colorScheme.secondaryContainer,
+      color: Theme.of(context).colorScheme.surfaceContainerHigh,
       borderRadius: BorderRadius.circular(24),
       child: InkWell(
         borderRadius: BorderRadius.circular(24),
@@ -40,7 +40,7 @@ class GenreGrid extends StatelessWidget {
           child: Text(
             genre,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.onSecondaryContainer,
+                  color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w500,
                 ),
             textAlign: TextAlign.center,

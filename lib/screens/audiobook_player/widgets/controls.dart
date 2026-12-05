@@ -118,12 +118,17 @@ class _ControlsState extends State<Controls> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final transportStyle = IconButton.styleFrom(
+      backgroundColor: colors.surfaceContainerHigh,
+      foregroundColor: colors.onSurface,
+    );
     return Column(
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             IconButton.filledTonal(
+              style: transportStyle,
               tooltip: 'Rewind 10 seconds',
               onPressed: widget.audioHandler.rewind,
               padding: const EdgeInsets.all(18),
@@ -172,6 +177,7 @@ class _ControlsState extends State<Controls> {
               },
             ),
             IconButton.filledTonal(
+              style: transportStyle,
               tooltip: 'Forward 30 seconds',
               onPressed: widget.audioHandler.fastForward,
               padding: const EdgeInsets.all(18),
@@ -182,7 +188,7 @@ class _ControlsState extends State<Controls> {
         ),
         const SizedBox(height: 16),
         Material(
-          color: colors.secondaryContainer,
+          color: colors.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(40),
           child: SizedBox(
             width: double.infinity,
@@ -201,7 +207,7 @@ class _ControlsState extends State<Controls> {
                         : () => widget.onTimerPressed(context),
                     color: widget.isTimerActive
                         ? colors.primary
-                        : colors.onSecondaryContainer,
+                        : colors.onSurfaceVariant,
                     icon: const Icon(Icons.bedtime_outlined),
                   ),
                   TextButton(
@@ -222,7 +228,7 @@ class _ControlsState extends State<Controls> {
                     onPressed: widget.onToggleSkipSilence,
                     color: widget.skipSilence
                         ? colors.primary
-                        : colors.onSecondaryContainer,
+                        : colors.onSurfaceVariant,
                     icon: Icon(
                       widget.skipSilence ? Icons.flash_on : Icons.flash_off,
                     ),
