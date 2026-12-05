@@ -5,12 +5,8 @@ import 'package:aradia/resources/models/history_of_audiobook.dart';
 import 'package:aradia/resources/services/audio_handler_provider.dart';
 import 'package:aradia/resources/services/local/cover_image_service.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:ionicons/ionicons.dart';
 import 'package:provider/provider.dart';
 import 'package:we_slide/we_slide.dart';
-
-import '../../../resources/designs/app_colors.dart';
 
 class HistorySection extends StatefulWidget {
   const HistorySection({super.key});
@@ -87,12 +83,13 @@ class _HistorySectionState extends State<HistorySection> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            AppColors.primaryColor.withValues(alpha: 0.7),
-            AppColors.primaryColor,
+            Theme.of(context).colorScheme.primaryContainer,
+            Theme.of(context).colorScheme.secondaryContainer,
           ],
         ),
       ),
-      child: const Icon(Icons.headphones, color: Colors.white70, size: 42),
+      child: Icon(Icons.headphones,
+          color: Theme.of(context).colorScheme.onPrimaryContainer, size: 42),
     );
   }
 
@@ -110,7 +107,8 @@ class _HistorySectionState extends State<HistorySection> {
     return Container(
       width: 175,
       padding: const EdgeInsets.only(right: 8),
-      child: GestureDetector(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
         onTap: () async {
           final handler = audioHandlerProvider.audioHandler;
           try {
@@ -138,18 +136,17 @@ class _HistorySectionState extends State<HistorySection> {
               return AlertDialog(
                 title: Text(
                   'Delete History',
-                  style: GoogleFonts.lato(fontWeight: FontWeight.bold),
+                  style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 content: Text(
                   'Do you want to delete this audiobook from history?',
-                  style: GoogleFonts.lato(),
                 ),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
                     child: Text(
                       'Cancel',
-                      style: GoogleFonts.lato(
+                      style: TextStyle(
                           color:
                               Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
@@ -166,22 +163,22 @@ class _HistorySectionState extends State<HistorySection> {
                             return AlertDialog(
                               title: Text(
                                 'Cannot Delete',
-                                style: GoogleFonts.lato(
+                                style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.primaryColor,
+                                  color: Theme.of(context).colorScheme.primary,
                                 ),
                               ),
                               content: Text(
                                 "This audiobook is currently playing. Can't delete it from history.",
-                                style: GoogleFonts.lato(),
                               ),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.of(context).pop(),
                                   child: Text(
                                     'OK',
-                                    style: GoogleFonts.lato(
-                                      color: AppColors.primaryColor,
+                                    style: TextStyle(
+                                      color:
+                                          Theme.of(context).colorScheme.primary,
                                     ),
                                   ),
                                 ),
@@ -198,8 +195,8 @@ class _HistorySectionState extends State<HistorySection> {
                     },
                     child: Text(
                       'Delete',
-                      style: GoogleFonts.lato(
-                        color: AppColors.primaryColor,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
                   ),
@@ -251,7 +248,9 @@ class _HistorySectionState extends State<HistorySection> {
                       height: 4,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(2),
-                        color: Colors.black38,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHighest,
                       ),
                       child: FractionallySizedBox(
                         alignment: Alignment.centerLeft,
@@ -259,7 +258,7 @@ class _HistorySectionState extends State<HistorySection> {
                         child: Container(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(2),
-                            color: AppColors.primaryColor,
+                            color: Theme.of(context).colorScheme.primary,
                           ),
                         ),
                       ),
@@ -268,19 +267,12 @@ class _HistorySectionState extends State<HistorySection> {
                   Positioned(
                     bottom: 16,
                     right: 8,
-                    child: Stack(
-                      children: [
-                        const IconTheme(
-                          data: IconThemeData(color: Colors.black, size: 14),
-                          child:
-                              Icon(Ionicons.help_circle, color: Colors.black),
-                        ),
-                        IconTheme(
-                          data: const IconThemeData(
-                              color: Colors.white, size: 12),
-                          child: _getOriginIcon(item.audiobook.origin),
-                        ),
-                      ],
+                    child: CircleAvatar(
+                      radius: 12,
+                      backgroundColor:
+                          Theme.of(context).colorScheme.surfaceContainerHigh,
+                      foregroundColor: Theme.of(context).colorScheme.onSurface,
+                      child: Icon(_originIcon(item.audiobook.origin), size: 14),
                     ),
                   ),
                 ],
@@ -289,7 +281,7 @@ class _HistorySectionState extends State<HistorySection> {
             const SizedBox(height: 12),
             Text(
               item.audiobook.title,
-              style: GoogleFonts.lato(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
               ),
@@ -303,15 +295,18 @@ class _HistorySectionState extends State<HistorySection> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryColor.withValues(alpha: 0.1),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .primary
+                        .withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     'Chapter ${item.index + 1}',
-                    style: GoogleFonts.lato(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
-                      color: AppColors.primaryColor,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 ),
@@ -323,7 +318,7 @@ class _HistorySectionState extends State<HistorySection> {
                       totalTimeSeconds,
                       completedSecondsBeforeIndex,
                     ),
-                    style: GoogleFonts.lato(
+                    style: TextStyle(
                       fontSize: 12,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -337,17 +332,12 @@ class _HistorySectionState extends State<HistorySection> {
     );
   }
 
-  Widget _getOriginIcon(String? origin) {
-    if (origin == 'librivox') {
-      return const Icon(Ionicons.book, color: Colors.white, size: 15);
-    } else if (origin == 'download') {
-      return const Icon(Ionicons.cloud_download, color: Colors.white, size: 15);
-    } else if (origin == 'local') {
-      return const Icon(Ionicons.musical_notes, color: Colors.white, size: 15);
-    } else {
-      return const Icon(Ionicons.help_circle, color: Colors.white, size: 15);
-    }
-  }
+  IconData _originIcon(String? origin) => switch (origin) {
+        'librivox' => Icons.menu_book_outlined,
+        'download' => Icons.download_done,
+        'local' => Icons.audio_file_outlined,
+        _ => Icons.headphones_outlined,
+      };
 
   @override
   Widget build(BuildContext context) {

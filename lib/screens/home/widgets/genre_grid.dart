@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../constants/home_constants.dart';
 
 class GenreGrid extends StatelessWidget {
@@ -40,10 +39,10 @@ class GenreGrid extends StatelessWidget {
           alignment: Alignment.center,
           child: Text(
             genre,
-            style: GoogleFonts.lato(
-              color: Theme.of(context).colorScheme.onSecondaryContainer,
-              fontWeight: FontWeight.w500,
-            ),
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: Theme.of(context).colorScheme.onSecondaryContainer,
+                  fontWeight: FontWeight.w500,
+                ),
             textAlign: TextAlign.center,
           ),
         ),

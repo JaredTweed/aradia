@@ -1,13 +1,11 @@
 // lib/widgets/mini_audio_player.dart
-import 'dart:io';
-
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
-import 'package:aradia/resources/designs/app_colors.dart';
 import 'package:aradia/resources/models/audiobook.dart';
 import 'package:aradia/resources/services/audio_handler_provider.dart';
 import 'package:aradia/screens/audiobook_player/audiobook_player.dart';
+import 'package:aradia/widgets/low_and_high_image.dart';
 import 'package:provider/provider.dart';
 import 'package:we_slide/we_slide.dart';
 
@@ -28,49 +26,10 @@ class MiniAudioPlayer extends StatefulWidget {
 }
 
 class _MiniAudioPlayerState extends State<MiniAudioPlayer> {
-  late final WeSlideController weSlideController;
-
-  @override
-  void initState() {
-    super.initState();
-    weSlideController = Provider.of<WeSlideController>(context, listen: false);
-  }
-
-  // Helper to display cover art safely for local or remote
-  Widget _coverImage(MediaItem mediaItem) {
-    final art = mediaItem.artUri;
-    if (art == null) {
-      return Container(
-        width: 50,
-        height: 50,
-        color: Colors.grey[700],
-        child: const Icon(Icons.headphones, color: Colors.white70),
-      );
-    }
-
-    if (art.scheme == 'file') {
-      return Image.file(
-        File(art.toFilePath()),
-        width: 50,
-        height: 50,
-        fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => const Icon(Icons.headphones),
-      );
-    }
-
-    return Image.network(
-      art.toString(),
-      width: 50,
-      height: 50,
-      fit: BoxFit.cover,
-      errorBuilder: (context, _, __) =>
-          const Icon(Icons.broken_image, color: Colors.white54),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final keyboardOpen = widget.isKeyboardOpen;
+    final weSlideController = context.watch<WeSlideController>();
 
     if (keyboardOpen && weSlideController.isOpened) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -86,6 +45,9 @@ class _MiniAudioPlayerState extends State<MiniAudioPlayer> {
 
     return WeSlide(
       controller: weSlideController,
+      animateDuration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 350),
       panelMinSize: panelMin,
       panelBorderRadiusBegin: 24,
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -146,7 +108,14 @@ class _MiniAudioPlayerState extends State<MiniAudioPlayer> {
                                     children: [
                                       ClipRRect(
                                         borderRadius: BorderRadius.circular(12),
-                                        child: _coverImage(mediaItem),
+                                        child: LowAndHighImage(
+                                          lowQImage:
+                                              mediaItem.artUri?.toString() ??
+                                                  '',
+                                          highQImage: null,
+                                          width: 52,
+                                          height: 52,
+                                        ),
                                       ),
                                       const SizedBox(width: 10),
                                       Expanded(
@@ -199,7 +168,6 @@ class _MiniAudioPlayerState extends State<MiniAudioPlayer> {
                                         child: Padding(
                                           padding: EdgeInsets.all(12),
                                           child: CircularProgressIndicator(
-                                            color: AppColors.primaryColor,
                                             strokeWidth: 2,
                                           ),
                                         ),

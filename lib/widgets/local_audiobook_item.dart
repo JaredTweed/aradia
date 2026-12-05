@@ -3,9 +3,7 @@ import 'package:aradia/resources/services/local/local_book_library.dart';
 import 'package:aradia/utils/book_navigation.dart';
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-import 'package:aradia/resources/designs/app_colors.dart';
 import 'package:aradia/resources/models/local_audiobook.dart';
 import 'package:aradia/resources/services/local/cover_image_service.dart';
 
@@ -34,8 +32,7 @@ class LocalAudiobookItem extends StatelessWidget {
         ),
         child: InkWell(
           borderRadius: const BorderRadius.all(Radius.circular(8)),
-          splashColor: AppColors.primaryColor,
-          splashFactory: InkRipple.splashFactory,
+          splashColor: Theme.of(context).colorScheme.primary,
           onLongPress: () => _showEditDialog(context),
           onTap: () => _openDetails(context),
           child: Column(
@@ -57,24 +54,20 @@ class LocalAudiobookItem extends StatelessWidget {
                       width: width,
                       child: Text(
                         audiobook.title,
-                        style: GoogleFonts.ubuntu(
-                          textStyle: const TextStyle(
-                            overflow: TextOverflow.ellipsis,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        style: TextStyle(
+                          overflow: TextOverflow.ellipsis,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
                         ),
                         maxLines: 1,
                       ),
                     ),
                     Text(
                       audiobook.author,
-                      style: GoogleFonts.ubuntu(
-                        textStyle: const TextStyle(
-                          overflow: TextOverflow.ellipsis,
-                          fontSize: 12,
-                          color: Colors.grey,
-                        ),
+                      style: TextStyle(
+                        overflow: TextOverflow.ellipsis,
+                        fontSize: 12,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                       maxLines: 1,
                     ),
@@ -84,16 +77,17 @@ class LocalAudiobookItem extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.audiotrack,
-                                size: 14, color: AppColors.primaryColor),
+                            Icon(Icons.audiotrack,
+                                size: 14,
+                                color: Theme.of(context).colorScheme.primary),
                             const SizedBox(width: 4),
                             Text(
                               '${audiobook.audioFiles.length} files',
-                              style: GoogleFonts.ubuntu(
-                                textStyle: const TextStyle(
-                                  fontSize: 11,
-                                  color: Colors.grey,
-                                ),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -101,11 +95,11 @@ class LocalAudiobookItem extends StatelessWidget {
                         if (audiobook.totalDuration != null)
                           Text(
                             audiobook.formattedDuration,
-                            style: GoogleFonts.ubuntu(
-                              textStyle: const TextStyle(
-                                fontSize: 11,
-                                color: Colors.grey,
-                              ),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
                             ),
                           ),
                       ],
@@ -131,42 +125,33 @@ class LocalAudiobookItem extends StatelessWidget {
             width: width,
             height: width,
             fit: BoxFit.cover,
-            errorBuilder: (context, _, __) => _buildPlaceholderCover(),
+            errorBuilder: (context, _, __) => _buildPlaceholderCover(context),
           );
         }
-        return _buildPlaceholderCover();
+        return _buildPlaceholderCover(context);
       },
     );
   }
 
-  Widget _buildPlaceholderCover() {
+  Widget _buildPlaceholderCover(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Container(
       width: width,
       height: width,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.primaryColor.withValues(alpha: 0.7),
-            AppColors.primaryColor,
-          ],
-        ),
-      ),
+      color: colors.primaryContainer,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.headphones,
-              size: 48, color: Colors.white.withValues(alpha: 0.8)),
+          Icon(Icons.headphones, size: 48, color: colors.onPrimaryContainer),
           const SizedBox(height: 8),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Text(
               audiobook.title,
-              style: GoogleFonts.ubuntu(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: colors.onPrimaryContainer,
               ),
               textAlign: TextAlign.center,
               maxLines: 2,

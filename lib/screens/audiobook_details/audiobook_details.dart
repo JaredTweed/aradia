@@ -3,7 +3,6 @@ import 'package:aradia/utils/media_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:aradia/resources/designs/app_circular_progress_indicator.dart';
 import 'package:aradia/resources/models/audiobook.dart';
 import 'package:aradia/resources/models/audiobook_file.dart';
@@ -202,7 +201,7 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
                     const SizedBox(height: 5),
                     Text(
                       widget.audiobook.author ?? 'N/A',
-                      style: GoogleFonts.lato(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w400,
                       ),
@@ -210,7 +209,7 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
                     if (widget.audiobook.origin == 'librivox')
                       Text(
                         "Downloads : ${widget.audiobook.downloads != null ? widget.audiobook.downloads! > 999 ? widget.audiobook.downloads! > 999999 ? "${(widget.audiobook.downloads! / 1000000).toStringAsFixed(1)}M" : "${(widget.audiobook.downloads! / 1000).toStringAsFixed(1)}K" : widget.audiobook.downloads.toString() : "N/A"}",
-                        style: GoogleFonts.lato(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w400,
                         ),
@@ -295,7 +294,7 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
                                       title: Text(
                                         state.audiobookFiles[index].title ??
                                             'N/A',
-                                        style: GoogleFonts.lato(
+                                        style: TextStyle(
                                           fontSize: 15,
                                           fontWeight: FontWeight.w500,
                                         ),
@@ -305,7 +304,7 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
                                             child: Text(
                                           state.audiobookFiles[index]
                                               .durationLabel,
-                                          style: GoogleFonts.lato(
+                                          style: TextStyle(
                                             fontSize: 13,
                                             fontWeight: FontWeight.w500,
                                           ),
@@ -353,24 +352,12 @@ class _AudiobookDetailsState extends State<AudiobookDetails> {
                           children: List.generate(
                             (widget.audiobook.subject?.length ?? 0),
                             (index) {
-                              return GestureDetector(
-                                onTap: () {
-                                  final subjectName =
-                                      widget.audiobook.subject![index];
-                                  context.pushNamed(
-                                    'genre_audiobooks',
-                                    extra: subjectName,
-                                  );
-                                  AppLogger.debug(
-                                      'Tapped subject: $subjectName');
-                                },
-                                child: Chip(
-                                  label: Text(
-                                    widget.audiobook.subject![index],
-                                    style: GoogleFonts.lato(
-                                      fontSize: 13,
-                                    ),
-                                  ),
+                              final subject = widget.audiobook.subject![index];
+                              return ActionChip(
+                                label: Text(subject),
+                                onPressed: () => context.pushNamed(
+                                  'genre_audiobooks',
+                                  extra: subject,
                                 ),
                               );
                             },

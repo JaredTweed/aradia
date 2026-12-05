@@ -16,13 +16,13 @@ dependencies:
   flutter:
     sdk: flutter
 
+  dynamic_color: 1.8.1
   http: ^1.2.2
   html: ^0.15.6
   fpdart: ^1.1.1
   bloc: ^9.0.0
   flutter_bloc: ^9.1.1
   cached_network_image: ^3.4.1
-  google_fonts: ^6.2.1
   go_router: ^16.2.1
   hive: ^2.2.3
   flutter_media_metadata:
@@ -38,14 +38,12 @@ dependencies:
       path: just_audio
       ref: a6f8db8ded43bdff0e39766fbbdbab8f22cadc2c
   rxdart: ^0.28.0
-  audio_video_progress_bar: ^2.0.3
   provider: ^6.1.2
   we_slide: ^2.4.0
   permission_handler: ^12.0.1
   background_downloader: ^9.2.4
   intl: ^0.20.2
   device_info_plus: ^12.0.0
-  ionicons: ^0.2.2
   path: ^1.9.1
   meta: ^1.16.0
   saf:
@@ -70,7 +68,7 @@ flutter_launcher_icons:
   # Adaptive icon layers:
   adaptive_icon_foreground: assets/icon/fg.png     # transparent background
   adaptive_icon_foreground_inset: 21
-  adaptive_icon_background: "#FF7A00"              # your orange
+  adaptive_icon_background: "#7594C8"
   adaptive_icon_monochrome: assets/icon/mono.png   # for Android 13+ themed icons
 
   # (Optional) legacy fallback for very old devices
@@ -79,15 +77,7 @@ flutter_launcher_icons:
   min_sdk_android: 21
 
 flutter:
-  fonts:
-    - family: Lato
-      fonts:
-        - asset: assets/fonts/lato/Lato-Regular.ttf
-        - asset: assets/fonts/lato/Lato-Bold.ttf
-          weight: 700
   uses-material-design: true
   
   assets:
     - assets/icon.png
-    - assets/fonts/ubuntu/
-    - assets/fonts/lato/

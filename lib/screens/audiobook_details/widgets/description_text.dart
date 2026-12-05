@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:html/parser.dart' as html;
 
 class DescriptionText extends StatefulWidget {
@@ -31,7 +30,7 @@ class _DescriptionTextState extends State<DescriptionText> {
     if (!DescriptionText.hasDescription(description)) {
       return const SizedBox.shrink();
     }
-    final style = GoogleFonts.lato(fontSize: 15, height: 1.5);
+    final style = Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.5);
     return LayoutBuilder(builder: (context, constraints) {
       final painter = TextPainter(
           text: TextSpan(text: description, style: style),

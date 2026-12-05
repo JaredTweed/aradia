@@ -1,3 +1,4 @@
+import 'package:aradia/resources/designs/themes.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'dart:io';
 import 'dart:async';
@@ -154,15 +155,9 @@ class _AudiobookPlayerState extends State<AudiobookPlayer> {
   void showTimerOptions(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      useSafeArea: true,
       builder: (context) => Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerHigh,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -199,17 +194,12 @@ class _AudiobookPlayerState extends State<AudiobookPlayer> {
     );
   }
 
-  ElevatedButton _timerButton(
+  FilledButton _timerButton(
     BuildContext context,
     String label,
     Duration duration,
   ) {
-    return ElevatedButton(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
-        foregroundColor: Theme.of(context).colorScheme.onSecondaryContainer,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-      ),
+    return FilledButton.tonal(
       onPressed: () {
         startTimer(duration);
         Navigator.pop(context);
@@ -218,13 +208,8 @@ class _AudiobookPlayerState extends State<AudiobookPlayer> {
     );
   }
 
-  ElevatedButton _endOfChapterTimerButton(BuildContext context) {
-    return ElevatedButton(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-      ),
+  FilledButton _endOfChapterTimerButton(BuildContext context) {
+    return FilledButton(
       onPressed: () async {
         await startTimer(TimerDurations.endOfChapter);
         if (context.mounted && ModalRoute.of(context)?.isCurrent == true) {
@@ -277,24 +262,25 @@ class _AudiobookPlayerState extends State<AudiobookPlayer> {
     _equalizerIconKey.currentState?.refresh();
   }
 
-  ColorScheme? _coverColors;
+  ThemeData? _coverTheme;
   String? _coverColorKey;
 
   Future<void> _loadCoverColors(Uri? art, Brightness brightness) async {
     final key = '$art:$brightness';
     if (_coverColorKey == key) return;
     _coverColorKey = key;
-    _coverColors = null;
+    _coverTheme = null;
     if (art == null) return;
     try {
       final colors = await ColorScheme.fromImageProvider(
+        dynamicSchemeVariant: DynamicSchemeVariant.expressive,
         provider: art.scheme == 'file'
             ? FileImage(File.fromUri(art))
             : CachedNetworkImageProvider(art.toString()) as ImageProvider,
         brightness: brightness,
       );
       if (mounted && _coverColorKey == key) {
-        setState(() => _coverColors = colors);
+        setState(() => _coverTheme = Themes.fromScheme(colors));
       }
     } catch (_) {
       // Artwork is optional; the app palette remains usable offline.
@@ -320,15 +306,14 @@ class _AudiobookPlayerState extends State<AudiobookPlayer> {
         final mediaItem = snapshot.data;
         if (mediaItem == null) return const SizedBox.shrink();
         _loadCoverColors(mediaItem.artUri, appTheme.brightness);
-        final colors = _coverColors?.brightness == appTheme.brightness
-            ? _coverColors!
-            : appTheme.colorScheme;
+        final playerTheme = _coverTheme ?? appTheme;
+        final colors = playerTheme.colorScheme;
         final toolbarButtonStyle = IconButton.styleFrom(
           backgroundColor: Color.alphaBlend(
-            colors.onPrimaryContainer.withValues(alpha: 0.09),
-            colors.primaryContainer,
+            colors.onSurface.withValues(alpha: 0.09),
+            colors.surfaceContainerHigh,
           ),
-          foregroundColor: colors.onPrimaryContainer,
+          foregroundColor: colors.onSurface,
         );
         final handler = audioHandlerProvider.audioHandler;
         final queue = handler.queue.value;
@@ -337,14 +322,14 @@ class _AudiobookPlayerState extends State<AudiobookPlayer> {
         );
         final index = currentIndex < 0 ? 0 : currentIndex;
         return Theme(
-          data: appTheme.copyWith(colorScheme: colors),
+          data: playerTheme,
           child: Builder(
             builder: (context) => Scaffold(
               backgroundColor: colors.surface,
               appBar: AppBar(
-                backgroundColor: colors.primaryContainer,
+                backgroundColor: colors.surfaceContainerHigh,
                 foregroundColor: colors.onSurface,
-                surfaceTintColor: Colors.transparent,
+                surfaceTintColor: colors.surfaceTint,
                 automaticallyImplyLeading: false,
                 leading: IconButton.filledTonal(
                   style: toolbarButtonStyle,
@@ -374,174 +359,181 @@ class _AudiobookPlayerState extends State<AudiobookPlayer> {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [colors.primaryContainer, colors.surface],
+                    colors: [colors.surfaceContainerHigh, colors.surface],
                   ),
                 ),
                 child: SafeArea(
                   top: false,
                   child: LayoutBuilder(
                     builder: (context, constraints) {
-                      final coverSize = (constraints.maxHeight * 0.28)
+                      final coverSize = (constraints.maxHeight * 0.32)
                           .clamp(120.0, 240.0)
                           .clamp(0.0, constraints.maxWidth - 64);
                       return SingleChildScrollView(
                         padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Center(
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(28),
-                                child: _artLarge(
-                                  mediaItem.artUri,
-                                  size: coverSize,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 20),
-                            Text(
-                              mediaItem.album ?? mediaItem.title,
-                              style: TextStyle(
-                                fontSize: 26,
-                                fontFamily: 'serif',
-                                height: 1.2,
-                                fontWeight: FontWeight.w600,
-                                color: colors.onSurface,
-                              ),
-                            ),
-                            if (mediaItem.artist?.isNotEmpty ?? false) ...[
-                              const SizedBox(height: 6),
-                              Text(
-                                mediaItem.artist!,
-                                style: TextStyle(
-                                  fontSize: 17,
-                                  color: colors.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                            const SizedBox(height: 20),
-                            BookProgressWidget(audioHandler: handler),
-                            const SizedBox(height: 16),
-                            Row(
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 560),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                IconButton.filledTonal(
-                                  tooltip: 'Previous chapter',
-                                  onPressed:
-                                      index > 0 ? handler.playPrevious : null,
-                                  icon: const Icon(Icons.skip_previous),
+                                Center(
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(28),
+                                    child: _artLarge(
+                                      mediaItem.artUri,
+                                      size: coverSize,
+                                    ),
+                                  ),
                                 ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Material(
-                                    color: colors.secondaryContainer,
-                                    borderRadius: BorderRadius.circular(24),
-                                    child: InkWell(
-                                      borderRadius: BorderRadius.circular(24),
-                                      onTap: () =>
-                                          _showTrackSelectionDialog(context),
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(14),
-                                        child: Row(
-                                          children: [
-                                            Expanded(
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  Text(
-                                                    'Chapter ${index + 1} of ${queue.isEmpty ? 1 : queue.length}',
-                                                    style: TextStyle(
-                                                      fontSize: 12,
-                                                      color: colors
-                                                          .onSecondaryContainer,
-                                                    ),
+                                const SizedBox(height: 20),
+                                Text(
+                                  mediaItem.album ?? mediaItem.title,
+                                  style: playerTheme.textTheme.headlineSmall
+                                      ?.copyWith(
+                                    color: colors.onSurface,
+                                  ),
+                                ),
+                                if (mediaItem.artist?.isNotEmpty ?? false) ...[
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    mediaItem.artist!,
+                                    style: playerTheme.textTheme.bodyLarge
+                                        ?.copyWith(
+                                      color: colors.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                                const SizedBox(height: 20),
+                                BookProgressWidget(audioHandler: handler),
+                                const SizedBox(height: 16),
+                                Row(
+                                  children: [
+                                    IconButton.filledTonal(
+                                      tooltip: 'Previous chapter',
+                                      onPressed: index > 0
+                                          ? handler.playPrevious
+                                          : null,
+                                      icon: const Icon(Icons.skip_previous),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Material(
+                                        color: colors.secondaryContainer,
+                                        borderRadius: BorderRadius.circular(24),
+                                        child: InkWell(
+                                          borderRadius:
+                                              BorderRadius.circular(24),
+                                          onTap: () =>
+                                              _showTrackSelectionDialog(
+                                                  context),
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(14),
+                                            child: Row(
+                                              children: [
+                                                Expanded(
+                                                  child: Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      Text(
+                                                        'Chapter ${index + 1} of ${queue.isEmpty ? 1 : queue.length}',
+                                                        style: TextStyle(
+                                                          fontSize: 12,
+                                                          color: colors
+                                                              .onSecondaryContainer,
+                                                        ),
+                                                      ),
+                                                      const SizedBox(height: 4),
+                                                      Text(
+                                                        mediaItem.title,
+                                                        style: TextStyle(
+                                                          fontSize: 16,
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                          color: colors
+                                                              .onSecondaryContainer,
+                                                        ),
+                                                      ),
+                                                    ],
                                                   ),
-                                                  const SizedBox(height: 4),
-                                                  Text(
-                                                    mediaItem.title,
-                                                    style: TextStyle(
-                                                      fontSize: 16,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      color: colors
-                                                          .onSecondaryContainer,
-                                                    ),
-                                                  ),
-                                                ],
+                                                ),
+                                                Icon(
+                                                  Icons.expand_more,
+                                                  color: colors
+                                                      .onSecondaryContainer,
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    IconButton.filledTonal(
+                                      tooltip: 'Next chapter',
+                                      onPressed: index + 1 < queue.length
+                                          ? handler.playNext
+                                          : null,
+                                      icon: const Icon(Icons.skip_next),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 16),
+                                ProgressBarWidget(audioHandler: handler),
+                                const SizedBox(height: 12),
+                                ValueListenableBuilder<bool>(
+                                  valueListenable: _sleepTimer.isActive,
+                                  builder: (context, isTimerActive, _) =>
+                                      ValueListenableBuilder<Duration?>(
+                                    valueListenable: _sleepTimer.remainingTime,
+                                    builder: (context, duration, _) =>
+                                        ValueListenableBuilder<bool>(
+                                      valueListenable: _skipSilenceNotifier,
+                                      builder: (context, skipSilence, _) =>
+                                          Controls(
+                                        audioHandler: handler,
+                                        onTimerPressed: showTimerOptions,
+                                        isTimerActive: isTimerActive,
+                                        activeTimerDuration: duration,
+                                        onCancelTimer: cancelTimer,
+                                        onEqualizerPressed: () =>
+                                            _showEqualizerDialog(
+                                          context,
+                                        ),
+                                        equalizerIcon: EqualizerIcon(
+                                          key: _equalizerIconKey,
+                                          size: 24,
+                                        ),
+                                        onToggleSkipSilence: () {
+                                          final value =
+                                              !_skipSilenceNotifier.value;
+                                          _skipSilenceNotifier.value = value;
+                                          handler.setSkipSilence(value);
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            SnackBar(
+                                              duration: const Duration(
+                                                seconds: 1,
+                                              ),
+                                              content: Text(
+                                                value
+                                                    ? 'Skip Silence Enabled'
+                                                    : 'Skip Silence Disabled',
                                               ),
                                             ),
-                                            Icon(
-                                              Icons.expand_more,
-                                              color:
-                                                  colors.onSecondaryContainer,
-                                            ),
-                                          ],
-                                        ),
+                                          );
+                                        },
+                                        skipSilence: skipSilence,
                                       ),
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                IconButton.filledTonal(
-                                  tooltip: 'Next chapter',
-                                  onPressed: index + 1 < queue.length
-                                      ? handler.playNext
-                                      : null,
-                                  icon: const Icon(Icons.skip_next),
-                                ),
                               ],
                             ),
-                            const SizedBox(height: 16),
-                            ProgressBarWidget(audioHandler: handler),
-                            const SizedBox(height: 12),
-                            ValueListenableBuilder<bool>(
-                              valueListenable: _sleepTimer.isActive,
-                              builder: (context, isTimerActive, _) =>
-                                  ValueListenableBuilder<Duration?>(
-                                valueListenable: _sleepTimer.remainingTime,
-                                builder: (context, duration, _) =>
-                                    ValueListenableBuilder<bool>(
-                                  valueListenable: _skipSilenceNotifier,
-                                  builder: (context, skipSilence, _) =>
-                                      Controls(
-                                    audioHandler: handler,
-                                    onTimerPressed: showTimerOptions,
-                                    isTimerActive: isTimerActive,
-                                    activeTimerDuration: duration,
-                                    onCancelTimer: cancelTimer,
-                                    onEqualizerPressed: () =>
-                                        _showEqualizerDialog(
-                                      context,
-                                    ),
-                                    equalizerIcon: EqualizerIcon(
-                                      key: _equalizerIconKey,
-                                      size: 24,
-                                    ),
-                                    onToggleSkipSilence: () {
-                                      final value = !_skipSilenceNotifier.value;
-                                      _skipSilenceNotifier.value = value;
-                                      handler.setSkipSilence(value);
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        SnackBar(
-                                          duration: const Duration(
-                                            seconds: 1,
-                                          ),
-                                          content: Text(
-                                            value
-                                                ? 'Skip Silence Enabled'
-                                                : 'Skip Silence Disabled',
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                    skipSilence: skipSilence,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                       );
                     },

@@ -171,7 +171,6 @@ class _RecommendationScreenState extends State<RecommendationScreen> {
     ],
   };
 
-  Set<String> expandedCategories = {};
   Set<String> selectedGenres = {};
 
   // Save selected genres to Hive
@@ -205,86 +204,103 @@ class _RecommendationScreenState extends State<RecommendationScreen> {
         },
         child: Scaffold(
             body: SafeArea(
-                child: Column(children: [
-          Padding(
-              padding: const EdgeInsets.fromLTRB(24, 32, 24, 20),
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Your next great listen',
-                        style: theme.textTheme.headlineLarge),
-                    const SizedBox(height: 12),
-                    Text(
-                        'Choose at least 3 genres to personalize your experience.',
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant)),
-                  ])),
-          Expanded(
-              child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Wrap(spacing: 8, runSpacing: 10, children: [
-                    for (final category in genresMap.entries) ...[
-                      FilterChip(
-                          label: Text(
-                              '${category.key} ${expandedCategories.contains(category.key) ? '−' : '+'}'),
-                          selected: expandedCategories.contains(category.key),
-                          showCheckmark: false,
-                          onSelected: (expanded) => setState(() {
-                                if (expanded) {
-                                  expandedCategories.add(category.key);
-                                } else {
-                                  expandedCategories.remove(category.key);
-                                }
-                              })),
-                      if (expandedCategories.contains(category.key))
-                        for (final genre in category.value)
-                          FilterChip(
-                              label: Text(genre),
-                              selected: selectedGenres.contains(genre),
-                              onSelected: (selected) => setState(() {
-                                    if (selected) {
-                                      selectedGenres.add(genre);
-                                    } else {
-                                      selectedGenres.remove(genre);
-                                    }
-                                  })),
-                    ],
-                  ]))),
-          Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                if (selectedGenres.isNotEmpty) ...[
-                  Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text('Selected genres (${selectedGenres.length})',
-                          style: theme.textTheme.titleLarge)),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                      height: 56,
-                      child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: selectedGenres.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 8),
-                          itemBuilder: (context, index) {
-                            final genre = selectedGenres.elementAt(index);
-                            return InputChip(
-                                label: Text(genre),
-                                onDeleted: () => setState(
-                                    () => selectedGenres.remove(genre)));
-                          })),
-                  const SizedBox(height: 12),
-                ],
-                SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: selectedGenres.length < 3
-                          ? null
-                          : () => _finishOnboarding(selectedGenres),
-                      child: Text(selectedGenres.length >= 3
-                          ? 'Continue to library'
-                          : 'Select ${3 - selectedGenres.length} more genre${selectedGenres.length == 2 ? '' : 's'}'),
-                    )),
-              ])),
-        ]))));
+                child: Center(
+                    child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 640),
+                        child: ListView(children: [
+                          Padding(
+                              padding:
+                                  const EdgeInsets.fromLTRB(24, 32, 24, 20),
+                              child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('Your next great listen',
+                                        style: theme.textTheme.headlineLarge),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                        'Choose at least 3 genres to personalize your experience.',
+                                        style: theme.textTheme.bodyLarge
+                                            ?.copyWith(
+                                                color: theme.colorScheme
+                                                    .onSurfaceVariant)),
+                                  ])),
+                          Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 24),
+                              child: Column(children: [
+                                for (final category in genresMap.entries)
+                                  ExpansionTile(
+                                    key: PageStorageKey(category.key),
+                                    title: Text(category.key),
+                                    childrenPadding: const EdgeInsets.fromLTRB(
+                                        12, 0, 12, 12),
+                                    children: [
+                                      Wrap(
+                                          spacing: 8,
+                                          runSpacing: 8,
+                                          children: [
+                                            for (final genre in category.value)
+                                              FilterChip(
+                                                label: Text(genre),
+                                                selected: selectedGenres
+                                                    .contains(genre),
+                                                onSelected: (selected) =>
+                                                    setState(() {
+                                                  if (selected) {
+                                                    selectedGenres.add(genre);
+                                                  } else {
+                                                    selectedGenres
+                                                        .remove(genre);
+                                                  }
+                                                }),
+                                              ),
+                                          ]),
+                                    ],
+                                  ),
+                              ])),
+                          Padding(
+                              padding: const EdgeInsets.all(24),
+                              child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (selectedGenres.isNotEmpty) ...[
+                                      Align(
+                                          alignment: Alignment.centerLeft,
+                                          child: Text(
+                                              'Selected genres (${selectedGenres.length})',
+                                              style:
+                                                  theme.textTheme.titleLarge)),
+                                      const SizedBox(height: 8),
+                                      SizedBox(
+                                          height: 56,
+                                          child: ListView.separated(
+                                              scrollDirection: Axis.horizontal,
+                                              itemCount: selectedGenres.length,
+                                              separatorBuilder: (_, __) =>
+                                                  const SizedBox(width: 8),
+                                              itemBuilder: (context, index) {
+                                                final genre = selectedGenres
+                                                    .elementAt(index);
+                                                return InputChip(
+                                                    label: Text(genre),
+                                                    onDeleted: () => setState(
+                                                        () => selectedGenres
+                                                            .remove(genre)));
+                                              })),
+                                      const SizedBox(height: 12),
+                                    ],
+                                    SizedBox(
+                                        width: double.infinity,
+                                        child: FilledButton(
+                                          onPressed: selectedGenres.length < 3
+                                              ? null
+                                              : () => _finishOnboarding(
+                                                  selectedGenres),
+                                          child: Text(selectedGenres.length >= 3
+                                              ? 'Continue to library'
+                                              : 'Select ${3 - selectedGenres.length} more genre${selectedGenres.length == 2 ? '' : 's'}'),
+                                        )),
+                                  ])),
+                        ]))))));
   }
 }

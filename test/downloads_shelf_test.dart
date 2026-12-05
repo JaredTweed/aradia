@@ -3,14 +3,12 @@ import 'dart:io';
 import 'package:aradia/screens/download_audiobook/downloads_shelf.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:hive/hive.dart';
 
 void main() {
   late Directory directory;
   late Box<dynamic> box;
   setUp(() async {
-    GoogleFonts.config.allowRuntimeFetching = false;
     directory = await Directory.systemTemp.createTemp('aradia_download_shelf');
     Hive.init(directory.path);
     box = await Hive.openBox('download_status_box');

@@ -1,3 +1,4 @@
+import 'package:dynamic_color/dynamic_color.dart';
 import 'package:aradia/resources/services/download/download_manager.dart';
 import 'package:aradia/resources/services/library_migration.dart';
 import 'package:aradia/widgets/player_back_scope.dart';
@@ -7,7 +8,6 @@ import 'package:aradia/resources/services/chromecast_service.dart';
 import 'package:aradia/screens/recommendation/recommendation_screen.dart';
 import 'package:aradia/screens/setting/settings.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -29,8 +29,6 @@ import 'package:we_slide/we_slide.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Fonts are bundled: startup must never fetch fonts from third-party servers.
-  GoogleFonts.config.allowRuntimeFetching = false;
 
   final showOnboarding = await initHive();
 
@@ -59,8 +57,6 @@ void main() async {
   WidgetsBinding.instance.addPostFrameCallback((_) {
     audioHandlerProvider.initialize();
   });
-
-  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 }
 
 Future<bool> initHive() async {
@@ -195,13 +191,20 @@ class _MyAppState extends State<MyApp> {
       builder: (context, themeNotifier, _) {
         return MultiBlocProvider(
           providers: [BlocProvider(create: (context) => SearchBloc())],
-          child: MaterialApp.router(
-            theme: Themes.lightTheme,
-            darkTheme: Themes.darkTheme,
-            themeMode: themeNotifier.themeMode,
-            routerConfig: _router,
-            onNavigationNotification: _onNavigationNotification,
-            debugShowCheckedModeBanner: false,
+          child: DynamicColorBuilder(
+            builder: (light, dark) => MaterialApp.router(
+              theme: light == null
+                  ? Themes.lightTheme
+                  : Themes.expressive(Brightness.light, seed: light.primary),
+              darkTheme: dark == null
+                  ? Themes.darkTheme
+                  : Themes.expressive(Brightness.dark,
+                      seed: light?.primary ?? dark.primary),
+              themeMode: themeNotifier.themeMode,
+              routerConfig: _router,
+              onNavigationNotification: _onNavigationNotification,
+              debugShowCheckedModeBanner: false,
+            ),
           ),
         );
       },

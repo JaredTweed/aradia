@@ -1,12 +1,10 @@
 import 'dart:async';
-import 'package:aradia/resources/designs/app_colors.dart';
 import 'package:aradia/resources/models/local_audiobook.dart';
 import 'package:aradia/resources/services/local/local_audiobook_service.dart';
 import 'package:aradia/utils/app_events.dart';
 import 'package:aradia/utils/app_logger.dart';
 import 'package:aradia/widgets/local_audiobook_item.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:saf/saf.dart';
 
 class LocalImportsSection extends StatefulWidget {
@@ -80,7 +78,6 @@ class _LocalImportsSectionState extends State<LocalImportsSection> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error loading audiobooks: $e'),
-            backgroundColor: Colors.red,
           ),
         );
       }
@@ -113,7 +110,6 @@ class _LocalImportsSectionState extends State<LocalImportsSection> {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text('Root folder set successfully!'),
-                backgroundColor: AppColors.primaryColor,
               ),
             );
           }
@@ -122,7 +118,6 @@ class _LocalImportsSectionState extends State<LocalImportsSection> {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text('No directory was selected'),
-                backgroundColor: Colors.orange,
               ),
             );
           }
@@ -132,7 +127,6 @@ class _LocalImportsSectionState extends State<LocalImportsSection> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Directory access permission denied'),
-              backgroundColor: Colors.red,
             ),
           );
         }
@@ -142,7 +136,6 @@ class _LocalImportsSectionState extends State<LocalImportsSection> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error selecting folder: $e'),
-            backgroundColor: Colors.red,
           ),
         );
       }
@@ -172,7 +165,6 @@ class _LocalImportsSectionState extends State<LocalImportsSection> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error refreshing audiobooks: $e'),
-            backgroundColor: Colors.red,
           ),
         );
       }
@@ -193,7 +185,7 @@ class _LocalImportsSectionState extends State<LocalImportsSection> {
             children: [
               Text(
                 'Local Audiobooks',
-                style: GoogleFonts.ubuntu(
+                style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                 ),
@@ -201,8 +193,8 @@ class _LocalImportsSectionState extends State<LocalImportsSection> {
               if (rootFolderPath != null)
                 IconButton(
                   onPressed: _refreshAudiobooks,
-                  icon:
-                      const Icon(Icons.refresh, color: AppColors.primaryColor),
+                  icon: Icon(Icons.refresh,
+                      color: Theme.of(context).colorScheme.primary),
                   tooltip: 'Refresh audiobooks',
                 ),
             ],
@@ -210,8 +202,9 @@ class _LocalImportsSectionState extends State<LocalImportsSection> {
         ),
 
         if (isLoading)
-          const Center(
-              child: CircularProgressIndicator(color: AppColors.primaryColor))
+          Center(
+              child: CircularProgressIndicator(
+                  color: Theme.of(context).colorScheme.primary))
         else if (rootFolderPath == null)
           _buildSelectFolderCard()
         else if (audiobooks.isEmpty)
@@ -238,12 +231,12 @@ class _LocalImportsSectionState extends State<LocalImportsSection> {
               Icon(
                 Icons.folder_open,
                 size: 48,
-                color: AppColors.primaryColor,
+                color: Theme.of(context).colorScheme.primary,
               ),
               const SizedBox(height: 12),
               Text(
                 'Select Root Folder',
-                style: GoogleFonts.ubuntu(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
@@ -252,9 +245,9 @@ class _LocalImportsSectionState extends State<LocalImportsSection> {
               Text(
                 'Choose the folder where you keep your local audiobooks.\nRecommended structure: Audiobooks/Author/Title/',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.ubuntu(
+                style: TextStyle(
                   fontSize: 14,
-                  color: Colors.grey[600],
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -277,12 +270,12 @@ class _LocalImportsSectionState extends State<LocalImportsSection> {
             Icon(
               Icons.library_books_outlined,
               size: 48,
-              color: Colors.grey[400],
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
             const SizedBox(height: 12),
             Text(
               'No Audiobooks Found',
-              style: GoogleFonts.ubuntu(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -291,9 +284,9 @@ class _LocalImportsSectionState extends State<LocalImportsSection> {
             Text(
               'Add audiobooks to your selected folder and tap refresh.',
               textAlign: TextAlign.center,
-              style: GoogleFonts.ubuntu(
+              style: TextStyle(
                 fontSize: 14,
-                color: Colors.grey[600],
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 12),
@@ -302,25 +295,13 @@ class _LocalImportsSectionState extends State<LocalImportsSection> {
               children: [
                 TextButton.icon(
                   onPressed: _selectRootFolder,
-                  icon: const Icon(
-                    Icons.folder_open,
-                    color: AppColors.primaryColor,
-                  ),
-                  label: const Text(
-                    'Change Folder',
-                    style: TextStyle(
-                      color: AppColors.primaryColor,
-                    ),
-                  ),
+                  icon: const Icon(Icons.folder_open),
+                  label: const Text('Change Folder'),
                 ),
-                ElevatedButton.icon(
+                FilledButton.tonalIcon(
                   onPressed: _refreshAudiobooks,
                   icon: const Icon(Icons.refresh),
                   label: const Text('Refresh'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryColor,
-                    foregroundColor: Colors.white,
-                  ),
                 ),
               ],
             ),

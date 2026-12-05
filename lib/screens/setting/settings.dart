@@ -124,9 +124,7 @@ class _SettingsState extends State<Settings> {
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
+      useSafeArea: true,
       builder: (ctx) {
         return RadioGroup<ThemeMode>(
           groupValue: current,
@@ -182,7 +180,7 @@ class _SettingsState extends State<Settings> {
             trailing: const Icon(Icons.edit),
             onTap: () => _pickTheme(context),
           ),
-          const Divider(),
+          const SizedBox(height: 8),
 
           // Language filter
           ListTile(
@@ -192,24 +190,24 @@ class _SettingsState extends State<Settings> {
             trailing: const Icon(Icons.edit),
             onTap: _editLanguages,
           ),
-          const Divider(),
+          const SizedBox(height: 8),
 
           // Licenses
           ListTile(
             leading: const Icon(Icons.book),
             title: const Text('3rd Party Libraries'),
             subtitle: const Text('View licenses of the libraries used'),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => showLicensePage(context: context),
           ),
-          const Divider(),
+          const SizedBox(height: 8),
 
           // About
           ListTile(
             leading: const Icon(Icons.info_outline),
             title: const Text('About'),
             subtitle: const Text('Learn more about this app'),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () {
               showDialog(
                 context: context,

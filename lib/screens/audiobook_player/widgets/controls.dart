@@ -45,9 +45,7 @@ class _ControlsState extends State<Controls> {
     _playbackSpeed = widget.audioHandler.speed.clamp(0.5, 2.0);
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      useSafeArea: true,
       builder: (context) => StatefulBuilder(
         builder: (context, setModalState) => Container(
           padding: const EdgeInsets.all(16),
@@ -59,10 +57,6 @@ class _ControlsState extends State<Controls> {
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               Slider(
-                activeColor: Theme.of(context).colorScheme.primary,
-                inactiveColor:
-                    Theme.of(context).colorScheme.surfaceContainerHighest,
-                thumbColor: Theme.of(context).colorScheme.primary,
                 value: _playbackSpeed,
                 min: 0.5,
                 max: 2.0,
@@ -88,9 +82,7 @@ class _ControlsState extends State<Controls> {
     _volume = widget.audioHandler.volume.clamp(0.0, 1.0);
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      useSafeArea: true,
       builder: (context) => StatefulBuilder(
         builder: (context, setModalState) => Container(
           padding: const EdgeInsets.all(16),
@@ -102,10 +94,6 @@ class _ControlsState extends State<Controls> {
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               Slider(
-                activeColor: Theme.of(context).colorScheme.primary,
-                inactiveColor:
-                    Theme.of(context).colorScheme.surfaceContainerHighest,
-                thumbColor: Theme.of(context).colorScheme.primary,
                 value: _volume,
                 min: 0.0,
                 max: 1.0,
@@ -160,19 +148,25 @@ class _ControlsState extends State<Controls> {
                             color: colors.primary,
                           ),
                         )
-                      : IconButton.filled(
-                          style: IconButton.styleFrom(
-                              shape: const StarBorder(
-                                  points: 8,
-                                  innerRadiusRatio: 0.9,
-                                  pointRounding: 0.5,
-                                  valleyRounding: 0.5)),
-                          tooltip: playing ? 'Pause' : 'Play',
-                          onPressed: playing
-                              ? widget.audioHandler.pause
-                              : widget.audioHandler.play,
-                          iconSize: 52,
-                          icon: Icon(playing ? Icons.pause : Icons.play_arrow),
+                      : TweenAnimationBuilder<double>(
+                          tween: Tween(end: playing ? 28.0 : 44.0),
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : const Duration(milliseconds: 250),
+                          curve: Curves.easeInOutCubicEmphasized,
+                          builder: (context, radius, _) => IconButton.filled(
+                            style: IconButton.styleFrom(
+                                shape: RoundedRectangleBorder(
+                                    borderRadius:
+                                        BorderRadius.circular(radius))),
+                            tooltip: playing ? 'Pause' : 'Play',
+                            onPressed: playing
+                                ? widget.audioHandler.pause
+                                : widget.audioHandler.play,
+                            iconSize: 52,
+                            icon:
+                                Icon(playing ? Icons.pause : Icons.play_arrow),
+                          ),
                         ),
                 );
               },
@@ -190,52 +184,56 @@ class _ControlsState extends State<Controls> {
         Material(
           color: colors.secondaryContainer,
           borderRadius: BorderRadius.circular(40),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                IconButton(
-                  tooltip: widget.isTimerActive
-                      ? 'Cancel sleep timer'
-                      : 'Sleep timer',
-                  onPressed: widget.isTimerActive
-                      ? widget.onCancelTimer
-                      : () => widget.onTimerPressed(context),
-                  color: widget.isTimerActive
-                      ? colors.primary
-                      : colors.onSecondaryContainer,
-                  icon: const Icon(Icons.bedtime_outlined),
-                ),
-                TextButton(
-                  onPressed: _changePlaybackSpeed,
-                  child: Text(
-                    '${_playbackSpeed.toStringAsFixed(2).replaceAll(RegExp(r'0$'), '')}×',
+          child: SizedBox(
+            width: double.infinity,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              child: Wrap(
+                alignment: WrapAlignment.spaceEvenly,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  IconButton(
+                    tooltip: widget.isTimerActive
+                        ? 'Cancel sleep timer'
+                        : 'Sleep timer',
+                    onPressed: widget.isTimerActive
+                        ? widget.onCancelTimer
+                        : () => widget.onTimerPressed(context),
+                    color: widget.isTimerActive
+                        ? colors.primary
+                        : colors.onSecondaryContainer,
+                    icon: const Icon(Icons.bedtime_outlined),
                   ),
-                ),
-                IconButton(
-                  tooltip: 'Equalizer',
-                  onPressed: widget.onEqualizerPressed,
-                  icon: widget.equalizerIcon,
-                ),
-                IconButton(
-                  tooltip: widget.skipSilence
-                      ? 'Skip silence on'
-                      : 'Skip silence off',
-                  onPressed: widget.onToggleSkipSilence,
-                  color: widget.skipSilence
-                      ? colors.primary
-                      : colors.onSecondaryContainer,
-                  icon: Icon(
-                    widget.skipSilence ? Icons.flash_on : Icons.flash_off,
+                  TextButton(
+                    onPressed: _changePlaybackSpeed,
+                    child: Text(
+                      '${_playbackSpeed.toStringAsFixed(2).replaceAll(RegExp(r'0$'), '')}×',
+                    ),
                   ),
-                ),
-                IconButton(
-                  tooltip: 'Volume',
-                  onPressed: _changeVolume,
-                  icon: const Icon(Icons.volume_up_outlined),
-                ),
-              ],
+                  IconButton(
+                    tooltip: 'Equalizer',
+                    onPressed: widget.onEqualizerPressed,
+                    icon: widget.equalizerIcon,
+                  ),
+                  IconButton(
+                    tooltip: widget.skipSilence
+                        ? 'Skip silence on'
+                        : 'Skip silence off',
+                    onPressed: widget.onToggleSkipSilence,
+                    color: widget.skipSilence
+                        ? colors.primary
+                        : colors.onSecondaryContainer,
+                    icon: Icon(
+                      widget.skipSilence ? Icons.flash_on : Icons.flash_off,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Volume',
+                    onPressed: _changeVolume,
+                    icon: const Icon(Icons.volume_up_outlined),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -1,4 +1,3 @@
-import 'package:aradia/resources/designs/app_colors.dart';
 import 'package:aradia/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -23,15 +22,7 @@ class GenreAudiobooksScreen extends StatelessWidget {
         child: Scaffold(
           appBar: AppBar(
             title: Text('${_capitalizeFirstLetter(genre)} Audiobooks'),
-            bottom: TabBar(
-              indicator: BoxDecoration(
-                  color: Theme.of(context).colorScheme.secondaryContainer,
-                  borderRadius: BorderRadius.circular(32)),
-              indicatorSize: TabBarIndicatorSize.tab,
-              dividerColor: Colors.transparent,
-              labelColor: Theme.of(context).colorScheme.onSecondaryContainer,
-              unselectedLabelColor:
-                  Theme.of(context).colorScheme.onSurfaceVariant,
+            bottom: const TabBar.secondary(
               tabs: [
                 Tab(text: 'Popular'),
                 Tab(text: 'Weekly'),
@@ -163,9 +154,7 @@ class _AudiobookListViewState extends State<_AudiobookListView>
       // Initial loading
       if (audiobooks.isEmpty && isLoading) {
         return const Center(
-          child: CircularProgressIndicator(
-            color: AppColors.primaryColor,
-          ),
+          child: CircularProgressIndicator(),
         );
       }
 
@@ -179,8 +168,8 @@ class _AudiobookListViewState extends State<_AudiobookListView>
       // Audiobooks grid
       return GridView.builder(
         controller: _scrollController,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
+        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 240,
           childAspectRatio: 0.6,
           crossAxisSpacing: 8,
           mainAxisSpacing: 8,

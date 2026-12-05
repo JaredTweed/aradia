@@ -6,7 +6,6 @@ import 'package:aradia/resources/models/history_of_audiobook.dart';
 import 'package:aradia/screens/home/widgets/history_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:hive/hive.dart';
 
 void main() {
@@ -16,7 +15,6 @@ void main() {
     directory = await Directory.systemTemp.createTemp('aradia_empty_history');
     Hive.init(directory.path);
     await Hive.openBox('history_of_audiobook_box');
-    GoogleFonts.config.allowRuntimeFetching = false;
     history = HistoryOfAudiobook();
   });
   tearDown(() async {

@@ -1,7 +1,6 @@
 import 'package:aradia/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:aradia/resources/designs/app_colors.dart';
 import 'package:aradia/resources/models/audiobook.dart';
 import 'package:aradia/screens/home/bloc/home_bloc.dart';
 import 'package:aradia/widgets/audiobook_item.dart';
@@ -203,8 +202,7 @@ class _MyAudiobooksState extends State<MyAudiobooks> {
             builder: (context, state) {
               if (_isLoadingState(state) && audiobooks.isEmpty) {
                 return const Center(
-                  child:
-                      CircularProgressIndicator(color: AppColors.primaryColor),
+                  child: CircularProgressIndicator(),
                 );
               }
               if (_isFailedState(state) && audiobooks.isEmpty) {
@@ -233,8 +231,7 @@ class _MyAudiobooksState extends State<MyAudiobooks> {
                       child: SizedBox(
                         width: 36,
                         height: 36,
-                        child: CircularProgressIndicator(
-                            color: AppColors.primaryColor),
+                        child: CircularProgressIndicator(),
                       ),
                     );
                   }

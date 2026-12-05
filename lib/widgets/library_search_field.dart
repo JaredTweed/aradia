@@ -19,22 +19,43 @@ class LibrarySearchField extends StatelessWidget {
       this.hint = 'Search LibriVox'});
 
   @override
-  Widget build(BuildContext context) => TextField(
-        controller: controller,
-        readOnly: readOnly,
-        autofocus: autofocus,
-        onTap: onTap,
-        onSubmitted: onSubmitted,
-        textInputAction: TextInputAction.search,
-        decoration: InputDecoration(
-          hintText: hint,
-          prefixIcon: const Icon(Icons.search),
-          suffixIcon: readOnly
-              ? null
-              : IconButton(
-                  tooltip: 'Search',
-                  icon: const Icon(Icons.arrow_forward),
-                  onPressed: () => onSubmitted?.call(controller?.text ?? '')),
+  Widget build(BuildContext context) {
+    if (readOnly) {
+      final theme = Theme.of(context);
+      return SizedBox(
+        width: double.infinity,
+        child: FilledButton.tonal(
+          style: FilledButton.styleFrom(
+            alignment: AlignmentDirectional.centerStart,
+            backgroundColor: theme.colorScheme.surfaceContainerHigh,
+            foregroundColor: theme.colorScheme.onSurfaceVariant,
+            textStyle: theme.textTheme.bodyLarge,
+          ),
+          onPressed: onTap,
+          child: Row(children: [
+            const Icon(Icons.search),
+            const SizedBox(width: 12),
+            Flexible(
+                child:
+                    Text(hint, maxLines: 1, overflow: TextOverflow.ellipsis)),
+          ]),
         ),
       );
+    }
+    return SearchBar(
+      controller: controller,
+      autoFocus: autofocus,
+      onSubmitted: onSubmitted,
+      textInputAction: TextInputAction.search,
+      hintText: hint,
+      leading: const Icon(Icons.search),
+      trailing: [
+        IconButton(
+          tooltip: 'Search',
+          icon: const Icon(Icons.arrow_forward),
+          onPressed: () => onSubmitted?.call(controller?.text ?? ''),
+        ),
+      ],
+    );
+  }
 }

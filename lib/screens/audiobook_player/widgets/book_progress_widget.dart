@@ -45,42 +45,24 @@ class BookProgressWidget extends StatelessWidget {
             total.inMilliseconds,
           ),
         );
-        final colors = Theme.of(context).colorScheme;
-        final segments = durations.length.clamp(1, 24);
         return Column(
           children: [
-            Semantics(
-              label: 'Book progress',
-              value: '${(fraction * 100).round()} percent',
-              child: ExcludeSemantics(
-                child: Row(children: [
-                  for (var i = 0; i < segments; i++)
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsetsDirectional.only(
-                            end: i == segments - 1 ? 0 : 3),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: LinearProgressIndicator(
-                            value: (fraction * segments - i).clamp(0.0, 1.0),
-                            minHeight: 6,
-                            color: colors.primary,
-                            backgroundColor:
-                                colors.primary.withValues(alpha: 0.15),
-                          ),
-                        ),
-                      ),
-                    ),
-                ]),
-              ),
+            LinearProgressIndicator(
+              value: fraction,
+              semanticsLabel: 'Book progress',
             ),
             const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('${(fraction * 100).round()}% of book'),
-                Text('${_time(remaining)} left'),
-              ],
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 16,
+                runSpacing: 4,
+                children: [
+                  Text('${(fraction * 100).round()}% of book'),
+                  Text('${_time(remaining)} left'),
+                ],
+              ),
             ),
           ],
         );

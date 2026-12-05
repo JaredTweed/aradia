@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:aradia/utils/book_navigation.dart';
 
 import 'package:aradia/resources/models/audiobook.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:aradia/widgets/rating_widget.dart';
 
 class AudiobookItem extends StatelessWidget {
@@ -26,18 +25,7 @@ class AudiobookItem extends StatelessWidget {
       width: width,
       height: height,
       child: Card(
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(
-            Radius.circular(24),
-          ),
-        ),
         child: InkWell(
-          borderRadius: const BorderRadius.all(
-            Radius.circular(24),
-          ),
-          splashColor:
-              Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
-          splashFactory: InkRipple.splashFactory,
           onLongPress: onLongPressed,
           onTap: () => openBookDetails(context, audiobook),
           child: Column(
@@ -66,21 +54,14 @@ class AudiobookItem extends StatelessWidget {
                       width: width,
                       child: Text(
                         audiobook.title,
-                        style: const TextStyle(
-                            fontFamily: 'serif',
-                            overflow: TextOverflow.ellipsis,
-                            fontSize: 15),
+                        style: Theme.of(context).textTheme.titleSmall,
                         maxLines: 1,
                       ),
                     ),
                     Text(
                       audiobook.author ?? 'Unknown',
-                      style: GoogleFonts.lato(
-                        textStyle: const TextStyle(
-                          overflow: TextOverflow.ellipsis,
-                          fontSize: 12,
-                        ),
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall,
+                      overflow: TextOverflow.ellipsis,
                       maxLines: 1,
                     ),
                     Row(

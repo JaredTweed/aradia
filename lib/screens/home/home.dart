@@ -55,7 +55,7 @@ class _HomeState extends State<Home> {
 
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 80,
+        toolbarHeight: 64,
         titleSpacing: 16,
         title: LibrarySearchField(
             readOnly: true, onTap: () => context.pushNamed('search')),

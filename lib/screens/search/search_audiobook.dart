@@ -70,7 +70,7 @@ class _SearchAudiobookState extends State<SearchAudiobook> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 80,
+        toolbarHeight: 64,
         titleSpacing: 0,
         title: LibrarySearchField(
             controller: _searchController,
@@ -170,9 +170,7 @@ class _SearchAudiobookState extends State<SearchAudiobook> {
                             highQImage: null,
                             width: 64,
                             height: 64)),
-                    title: Text(book.title,
-                        style:
-                            const TextStyle(fontFamily: 'serif', fontSize: 18)),
+                    title: Text(book.title, style: theme.textTheme.titleMedium),
                     subtitle: Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(book.author ?? 'Unknown author',
