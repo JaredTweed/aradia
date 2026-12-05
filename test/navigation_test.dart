@@ -1,6 +1,7 @@
+import 'package:aradia/screens/recommendation/recommendation_screen.dart';
 import 'dart:io';
 import 'package:aradia/widgets/player_back_scope.dart';
-import 'package:aradia/widgets/scaffold_with_nav_bar.dart';
+import 'package:aradia/widgets/library_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +15,7 @@ void main() {
     directory = await Directory.systemTemp.createTemp('aradia_navigation');
     Hive.init(directory.path);
     await Hive.openBox('playing_audiobook_details_box');
+    await Hive.openBox('recommened_audiobooks_box');
   });
   tearDown(() async {
     await Hive.close();
@@ -25,25 +27,25 @@ void main() {
       (tester) async {
     final controller = WeSlideController();
     final router = GoRouter(initialLocation: '/home', routes: [
-      StatefulShellRoute.indexedStack(
-        builder: (_, __, shell) => ScaffoldWithNavBar(shell),
-        branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(
-                path: '/home',
+      ShellRoute(
+        builder: (_, __, child) => LibraryScaffold(child: child),
+        routes: [
+          GoRoute(
+            path: '/home',
+            builder: (_, __) => const PlayerBackScope(child: Text('Home page')),
+            routes: [
+              GoRoute(
+                path: 'details',
                 builder: (_, __) =>
-                    const PlayerBackScope(child: Text('Home page')),
-                routes: [
-                  GoRoute(
-                      path: 'details',
-                      builder: (_, __) =>
-                          const PlayerBackScope(child: Text('Details page'))),
-                  GoRoute(
-                      path: 'search',
-                      builder: (_, __) =>
-                          const PlayerBackScope(child: Text('Search page'))),
-                ]),
-          ]),
+                    const PlayerBackScope(child: Text('Details page')),
+              ),
+              GoRoute(
+                path: 'search',
+                builder: (_, __) =>
+                    const PlayerBackScope(child: Text('Search page')),
+              ),
+            ],
+          ),
         ],
       ),
     ]);
@@ -64,6 +66,12 @@ void main() {
     router.go('/home/search');
     await tester.pumpAndSettle();
     expect(find.text('Search page'), findsOneWidget);
+    router.push('/home/details');
+    await tester.pumpAndSettle();
+    expect(await router.routerDelegate.popRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(find.text('Search page'), findsOneWidget);
+
     expect(await router.routerDelegate.popRoute(), isTrue);
     await tester.pumpAndSettle();
     expect(find.text('Home page'), findsOneWidget);
@@ -76,5 +84,31 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     router.dispose();
     controller.dispose();
+  });
+  testWidgets('Back from first-run genre selection opens the library',
+      (tester) async {
+    final router = GoRouter(initialLocation: '/recommendation_screen', routes: [
+      GoRoute(
+        path: '/recommendation_screen',
+        builder: (_, __) => const RecommendationScreen(),
+      ),
+      GoRoute(
+        path: '/home',
+        name: 'home',
+        builder: (_, __) => const Text('Home page'),
+      ),
+    ]);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+    expect(await tester.runAsync(router.routerDelegate.popRoute), isTrue);
+    await tester.runAsync(() async {
+      await Hive.box('recommened_audiobooks_box').flush();
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('Home page'), findsOneWidget);
+    expect(
+        Hive.box('recommened_audiobooks_box').get('selectedGenres'), isEmpty);
+    await tester.pumpWidget(const SizedBox.shrink());
+    router.dispose();
   });
 }

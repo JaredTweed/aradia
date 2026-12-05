@@ -7,20 +7,19 @@ import 'package:hive/hive.dart';
 import 'package:aradia/resources/designs/app_colors.dart';
 import 'package:aradia/resources/models/audiobook.dart';
 import 'package:aradia/resources/services/audio_handler_provider.dart';
-import 'package:go_router/go_router.dart';
 import 'package:aradia/screens/audiobook_player/audiobook_player.dart';
 import 'package:provider/provider.dart';
 import 'package:we_slide/we_slide.dart';
 
 class MiniAudioPlayer extends StatefulWidget {
   final Box<dynamic> playingAudiobookDetailsBox;
-  final StatefulNavigationShell navigationShell;
+  final Widget child;
   final bool isKeyboardOpen;
 
   const MiniAudioPlayer({
     super.key,
     required this.playingAudiobookDetailsBox,
-    required this.navigationShell,
+    required this.child,
     required this.isKeyboardOpen,
   });
 
@@ -94,7 +93,7 @@ class _MiniAudioPlayerState extends State<MiniAudioPlayer> {
       footerHeight: 0,
       footer: const SizedBox.shrink(),
       body: ExcludeSemantics(
-          excluding: weSlideController.isOpened, child: widget.navigationShell),
+          excluding: weSlideController.isOpened, child: widget.child),
       panel: ExcludeSemantics(
           excluding: !weSlideController.isOpened,
           child: const AudiobookPlayer()),

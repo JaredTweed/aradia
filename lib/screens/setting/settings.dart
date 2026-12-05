@@ -50,75 +50,60 @@ class _SettingsState extends State<Settings> {
   }
 
   Future<void> _editLanguages() async {
-    final temp = {..._selected}; // work on a copy in the dialog
-    await showDialog(
+    final draft = _selected.toSet();
+    final selection = await showDialog<List<String>>(
       context: context,
-      builder: (ctx) {
-        return AlertDialog(
+      builder: (context) => StatefulBuilder(
+        builder: (context, updateDialog) => AlertDialog(
           title: const Text('Visible languages'),
           content: SizedBox(
             width: double.maxFinite,
-            child: ListView(
+            child: ListView.builder(
               shrinkWrap: true,
-              children: _langs.entries.map((e) {
-                final code = e.key;
-                final label = e.value;
-                final checked = temp.contains(code);
-                return Column(
-                  children: [
-                    CheckboxListTile(
-                      value: checked,
-                      onChanged: (v) {
-                        setState(() {}); // keep dialog snappy
-                        if (v == true) {
-                          temp.add(code);
-                        } else {
-                          temp.remove(code);
-                        }
-                        // force rebuild of dialog
-                        (ctx as Element).markNeedsBuild();
-                      },
-                      title: Text(label),
-                      controlAffinity: ListTileControlAffinity.leading,
-                      dense: true,
-                    ),
-                    const SizedBox(height: 10),
-                  ],
+              itemCount: _langs.length,
+              itemBuilder: (context, index) {
+                final entry = _langs.entries.elementAt(index);
+                return CheckboxListTile(
+                  value: draft.contains(entry.key),
+                  onChanged: (checked) => updateDialog(() {
+                    if (checked == true) {
+                      draft.add(entry.key);
+                    } else {
+                      draft.remove(entry.key);
+                    }
+                  }),
+                  title: Text(entry.value),
+                  controlAffinity: ListTileControlAffinity.leading,
                 );
-              }).toList(),
+              },
             ),
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
+              onPressed: () => Navigator.pop(context),
               child: const Text('Cancel'),
             ),
             FilledButton(
-              onPressed: () async {
-                // Persist selection
-                await _box.put('selectedLanguages', temp.toList()..sort());
-                if (!mounted) return;
-                setState(() {
-                  _selected = temp.toList()..sort();
-                });
-                AppEvents.languagesChanged.add(null); // <-- broadcast refresh
-                if (ctx.mounted) Navigator.of(ctx).pop();
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Language filter saved. Lists will update on next fetch.',
-                      ),
-                    ),
-                  );
-                }
-              },
+              onPressed: () => Navigator.pop(context, draft.toList()..sort()),
               child: const Text('Save'),
             ),
           ],
-        );
-      },
+        ),
+      ),
     );
+
+    if (selection == null || !mounted) return;
+    try {
+      await _box.put('selectedLanguages', selection);
+      AppEvents.languagesChanged.add(null);
+      if (!mounted) return;
+      setState(() => _selected = selection);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not save languages. Try again.')),
+      );
+    }
   }
 
   String _themeSubtitle(ThemeMode mode) {

@@ -227,7 +227,9 @@ class _AudiobookPlayerState extends State<AudiobookPlayer> {
       ),
       onPressed: () async {
         await startTimer(TimerDurations.endOfChapter);
-        if (context.mounted) Navigator.pop(context);
+        if (context.mounted && ModalRoute.of(context)?.isCurrent == true) {
+          Navigator.pop(context);
+        }
       },
       child: const Row(
         mainAxisSize: MainAxisSize.min,

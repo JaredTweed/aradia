@@ -114,7 +114,10 @@ class ChromeCastDeviceDialog extends StatelessWidget {
                   onTap: () async {
                     try {
                       await chromeCastService.connectToDevice(device);
-                      if (context.mounted) Navigator.pop(context);
+                      if (context.mounted &&
+                          ModalRoute.of(context)?.isCurrent == true) {
+                        Navigator.pop(context);
+                      }
                     } catch (e) {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(

@@ -3,7 +3,7 @@ import 'package:aradia/widgets/library_search_field.dart';
 import 'package:aradia/widgets/low_and_high_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
+import 'package:aradia/utils/book_navigation.dart';
 
 class SearchAudiobook extends StatefulWidget {
   const SearchAudiobook({super.key});
@@ -178,11 +178,7 @@ class _SearchAudiobookState extends State<SearchAudiobook> {
                         child: Text(book.author ?? 'Unknown author',
                             style: TextStyle(
                                 color: theme.colorScheme.onSurfaceVariant))),
-                    onTap: () => context.pushNamed('audiobook-details', extra: {
-                      'audiobook': book,
-                      'isDownload': false,
-                      'isLocal': false,
-                    }),
+                    onTap: () => openBookDetails(context, book),
                   ),
                 );
               },

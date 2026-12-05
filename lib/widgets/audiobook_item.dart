@@ -1,6 +1,6 @@
 import 'package:aradia/widgets/low_and_high_image.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:aradia/utils/book_navigation.dart';
 
 import 'package:aradia/resources/models/audiobook.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -39,16 +39,7 @@ class AudiobookItem extends StatelessWidget {
               Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
           splashFactory: InkRipple.splashFactory,
           onLongPress: onLongPressed,
-          onTap: () {
-            context.pushNamed(
-              'audiobook-details',
-              extra: {
-                'audiobook': audiobook,
-                'isDownload': audiobook.origin == 'download',
-                'isLocal': audiobook.origin == 'local',
-              },
-            );
-          },
+          onTap: () => openBookDetails(context, audiobook),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

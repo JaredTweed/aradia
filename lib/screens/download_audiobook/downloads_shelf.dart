@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:aradia/utils/app_logger.dart';
 import 'package:aradia/widgets/low_and_high_image.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:aradia/utils/book_navigation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:aradia/resources/models/audiobook.dart';
 import 'package:aradia/resources/services/download/download_manager.dart';
@@ -337,10 +337,7 @@ class _DownloadsShelfState extends State<DownloadsShelf> {
 
       AppLogger.debug('Playing downloaded audiobook: ${audiobook.title}');
       if (!mounted) return;
-      this.context.pushNamed(
-        'audiobook-details',
-        extra: {'audiobook': audiobook, 'isDownload': true, 'isLocal': false},
-      );
+      openBookDetails(this.context, audiobook);
     } catch (e) {
       AppLogger.debug('Error preparing to play audiobook $audiobookId: $e');
       if (!mounted) return;
