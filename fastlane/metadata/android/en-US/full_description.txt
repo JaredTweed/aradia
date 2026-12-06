@@ -2,9 +2,7 @@ Aradia is a free, ad-free audiobook player for public-domain books from LibriVox
 
 Search by title, author, or subject, then stream a book immediately or download it for offline listening. Keep track of your progress, adjust playback speed, skip silence, and set a sleep timer.
 
-You can also add local audiobook files to your library. Aradia groups local files into books, reads their metadata, lets you edit a book's title, author, and cover, and remembers where you stopped listening.
-
-When you choose to search for a local audiobook cover, Aradia sends your search terms to Open Library and Apple's iTunes Search API. Cover search only runs at your request.
+Manage individual chapter downloads from your library. See your recently played, downloaded, and favourite books on the home screen.
 
 Aradia contains no advertising and does not require an account.
 

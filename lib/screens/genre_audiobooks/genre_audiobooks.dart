@@ -165,33 +165,36 @@ class _AudiobookListViewState extends State<_AudiobookListView>
         );
       }
 
-      // Audiobooks grid
-      return GridView.builder(
-        controller: _scrollController,
-        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-          maxCrossAxisExtent: 240,
-          childAspectRatio: 0.6,
-          crossAxisSpacing: 8,
-          mainAxisSpacing: 8,
-        ),
-        padding: const EdgeInsets.all(8),
-        itemCount: audiobooks.length + (isLoading ? 1 : 0),
-        itemBuilder: (context, index) {
-          // Loading indicator at the end
-          if (index >= audiobooks.length) {
-            return const Center(
-              child: CircularProgressIndicator(),
+      return LayoutBuilder(builder: (context, constraints) {
+        const spacing = 8.0;
+        final width = constraints.maxWidth - 2 * spacing;
+        final columns =
+            ((width + spacing) / (240 + spacing)).ceil().clamp(1, 100);
+        final cardWidth = (width - (columns - 1) * spacing) / columns;
+        final scaler = MediaQuery.textScalerOf(context);
+        final metadataHeight =
+            20 + (scaler.scale(14) + 2 * scaler.scale(12)) * 1.5;
+        return GridView.builder(
+          controller: _scrollController,
+          padding: const EdgeInsets.all(spacing),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            crossAxisSpacing: spacing,
+            mainAxisSpacing: spacing,
+            mainAxisExtent: cardWidth + metadataHeight,
+          ),
+          itemCount: audiobooks.length + (isLoading ? 1 : 0),
+          itemBuilder: (context, index) {
+            if (index >= audiobooks.length) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            return AudiobookItem(
+              audiobook: audiobooks[index],
+              squareCover: true,
             );
-          }
-
-          // Audiobook item
-          return AudiobookItem(
-            audiobook: audiobooks[index],
-            width: MediaQuery.of(context).size.width / 2,
-            height: (200 / 175) * (MediaQuery.of(context).size.width / 2),
-          );
-        },
-      );
+          },
+        );
+      });
     });
   }
 }

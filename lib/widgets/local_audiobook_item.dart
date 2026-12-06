@@ -165,6 +165,7 @@ class LocalAudiobookItem extends StatelessWidget {
 
   void _showEditDialog(BuildContext context) {
     showDialog(
+      useRootNavigator: false,
       context: context,
       builder: (context) => LocalBookEditor(
         audiobook: audiobook,

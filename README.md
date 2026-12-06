@@ -17,31 +17,28 @@ This maintained fork and its F-Droid version are based on the original
 [Aradia project by Sagar Chaulagain](https://github.com/sagarchaulagai/aradia).
 The original project's MIT license and copyright notice are retained.
 
-**Aradia** is a free, ad-free mobile application offering seamless access to over 20,000 audiobooks from Librivox using Archive.org API. Designed for literature enthusiasts and built with passion using **Flutter** and **Dart**.
+**Aradia** is a free, ad-free app for finding, streaming, and downloading public-domain audiobooks from LibriVox. The home screen keeps your recently played books, downloads, favourites, and recommendations together.
 
-Local audiobook cover search sends your search terms to Open Library and Apple's
-iTunes Search API only when you request a search. Fonts are bundled for offline
-use. App updates are handled by your app store; Aradia does not install APKs.
-The F-Droid build does not include Google Cast controls or location permissions.
+The F-Droid variant is built without Google Cast.
 
 ---
 ## 📸 App Preview
 
 <p align="center">
-  <img src="screenshots/1.png" alt="Home and local audiobooks in dark mode" width="30%">
-  <img src="screenshots/2.png" alt="Home and local audiobooks in light mode" width="30%">
-  <img src="screenshots/3.png" alt="Expanded audiobook player" width="30%">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Library with recently played books and downloads" width="30%">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="Expanded player with chapter separators in the whole-book timeline" width="30%">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="Chapter list with Position and Length options" width="30%">
 </p>
 
 <p align="center">
-  <img src="screenshots/4.png" alt="Audiobook search" width="30%">
-  <img src="screenshots/5.png" alt="Downloaded audiobooks" width="30%">
-  <img src="screenshots/6.png" alt="Popular audiobooks and genres" width="30%">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" alt="Adventure genre results with square audiobook covers" width="30%">
 </p>
 
 ---
 
-## 📥 Download Now
+## 📥 Download
+
+[Aradia on F-Droid](https://f-droid.org/en/packages/com.aradia.audiobook/)
 
 <p align="center">
   <a href="https://github.com/JaredTweed/aradia/releases">

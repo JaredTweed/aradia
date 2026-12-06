@@ -138,6 +138,7 @@ class _HistorySectionState extends State<HistorySection> {
         },
         onLongPress: () {
           showDialog(
+            useRootNavigator: false,
             context: context,
             builder: (BuildContext context) {
               return AlertDialog(
@@ -165,6 +166,7 @@ class _HistorySectionState extends State<HistorySection> {
                           item.audiobook.id) {
                         Navigator.of(context).pop();
                         showDialog(
+                          useRootNavigator: false,
                           context: context,
                           builder: (BuildContext context) {
                             return AlertDialog(

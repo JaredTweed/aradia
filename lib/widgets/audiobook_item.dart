@@ -9,6 +9,7 @@ class AudiobookItem extends StatelessWidget {
   final Audiobook audiobook;
   final double width;
   final double height;
+  final bool squareCover;
   final void Function()? onLongPressed;
 
   const AudiobookItem({
@@ -16,11 +17,18 @@ class AudiobookItem extends StatelessWidget {
     required this.audiobook,
     this.width = 175.0,
     this.height = 250.0,
+    this.squareCover = false,
     this.onLongPressed,
   });
 
   @override
   Widget build(BuildContext context) {
+    final cover = LowAndHighImage(
+      lowQImage: audiobook.lowQCoverImage,
+      highQImage: null,
+      width: width,
+      height: width,
+    );
     return Ink(
       width: width,
       height: height,
@@ -31,14 +39,10 @@ class AudiobookItem extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: LowAndHighImage(
-                  lowQImage: audiobook.lowQCoverImage,
-                  highQImage: null,
-                  width: width,
-                  height: width,
-                ),
-              ),
+              if (squareCover)
+                AspectRatio(aspectRatio: 1, child: cover)
+              else
+                Expanded(child: cover),
               Padding(
                 padding: const EdgeInsets.only(
                   top: 6,
@@ -56,6 +60,7 @@ class AudiobookItem extends StatelessWidget {
                         audiobook.title,
                         style: Theme.of(context).textTheme.titleSmall,
                         maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     Text(

@@ -66,6 +66,7 @@ class _DownloadsShelfState extends State<DownloadsShelf> {
     String title,
   ) async {
     final confirmed = await showDialog<bool>(
+      useRootNavigator: false,
       context: context,
       builder: (context) => AlertDialog(
         title: Text('Remove downloads for "$title"?'),
@@ -249,6 +250,7 @@ class _DownloadsShelfState extends State<DownloadsShelf> {
                         }
                       case 'error':
                         await showDialog<void>(
+                          useRootNavigator: false,
                           context: context,
                           builder: (context) => AlertDialog(
                             scrollable: true,

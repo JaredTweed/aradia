@@ -135,6 +135,7 @@ class _DownloadButtonState extends State<DownloadButton> {
     };
     if (!mounted) return;
     final selected = await showDialog<Set<int>>(
+      useRootNavigator: false,
       context: context,
       builder: (context) => ChapterSelectionDialog(
         chapters: entries,
@@ -287,6 +288,7 @@ class _DownloadButtonState extends State<DownloadButton> {
     final id = widget.audiobook.id;
     final box = _downloadManager.downloadStatusBox;
     final confirmed = await showDialog<bool>(
+      useRootNavigator: false,
       context: context,
       builder: (context) => ValueListenableBuilder(
         valueListenable: box.listenable(keys: ['status_$id']),

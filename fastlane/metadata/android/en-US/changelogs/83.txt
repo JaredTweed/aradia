@@ -1,0 +1,1 @@
+Redesigned the library and player with Material 3 Expressive. Search LibriVox by title, author, or genre, manage chapter downloads from the home library, and see chapter boundaries in whole-book progress. Fixed Android Back in Settings dialogs and made genre covers square.

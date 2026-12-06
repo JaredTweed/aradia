@@ -51,7 +51,10 @@ class _SettingsState extends State<Settings> {
 
   Future<void> _editLanguages() async {
     final draft = _selected.toSet();
+    // Keep the dialog above Settings in the same navigator so Android's
+    // predictive Back gesture targets the dialog first.
     final selection = await showDialog<List<String>>(
+      useRootNavigator: false,
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, updateDialog) => AlertDialog(
@@ -210,6 +213,7 @@ class _SettingsState extends State<Settings> {
             trailing: const Icon(Icons.chevron_right),
             onTap: () {
               showDialog(
+                useRootNavigator: false,
                 context: context,
                 builder: (BuildContext context) {
                   return AlertDialog(

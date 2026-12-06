@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:aradia/resources/services/my_audio_handler.dart';
 import 'package:flutter/material.dart';
 
@@ -16,7 +17,8 @@ class BookProgressWidget extends StatelessWidget {
       builder: (context, snapshot) {
         final queue = audioHandler.queue.value;
         if (queue.isEmpty) return const SizedBox.shrink();
-        final index = audioHandler.playbackState.value.queueIndex ?? 0;
+        final index = (audioHandler.playbackState.value.queueIndex ?? 0)
+            .clamp(0, queue.length - 1);
         final data = snapshot.data;
         final durations = [
           for (var i = 0; i < queue.length; i++)
@@ -31,25 +33,42 @@ class BookProgressWidget extends StatelessWidget {
             style: Theme.of(context).textTheme.bodySmall,
           );
         }
-        final total = durations.fold(Duration.zero, (a, b) => a + b);
-        final before =
-            durations.take(index).fold(Duration.zero, (a, b) => a + b);
-        final elapsed = before + (data?.position ?? Duration.zero);
-        final fraction = (elapsed.inMilliseconds / total.inMilliseconds).clamp(
+        final chapterEnds = <int>[];
+        var total = 0;
+        for (final duration in durations) {
+          total += duration.inMilliseconds;
+          chapterEnds.add(total);
+        }
+        final before = index == 0 ? 0 : chapterEnds[index - 1];
+        final elapsed = before +
+            (data?.position.inMilliseconds ?? 0)
+                .clamp(0, durations[index].inMilliseconds);
+        final fraction = (elapsed / total).clamp(
           0.0,
           1.0,
         );
         final remaining = Duration(
-          milliseconds: (total.inMilliseconds - elapsed.inMilliseconds).clamp(
-            0,
-            total.inMilliseconds,
-          ),
+          milliseconds: total - elapsed,
         );
+        final colors = Theme.of(context).colorScheme;
         return Column(
           children: [
-            LinearProgressIndicator(
-              value: fraction,
-              semanticsLabel: 'Book progress',
+            Semantics(
+              label: 'Book progress',
+              value: '${(fraction * 100).round()}%',
+              child: SizedBox(
+                width: double.infinity,
+                height: 5,
+                child: CustomPaint(
+                  painter: _ChapterProgressPainter(
+                    chapterEnds: chapterEnds,
+                    elapsed: elapsed,
+                    activeColor: colors.primary,
+                    trackColor: colors.surfaceContainerHighest,
+                    textDirection: Directionality.of(context),
+                  ),
+                ),
+              ),
             ),
             const SizedBox(height: 8),
             SizedBox(
@@ -69,4 +88,59 @@ class BookProgressWidget extends StatelessWidget {
       },
     );
   }
+}
+
+class _ChapterProgressPainter extends CustomPainter {
+  const _ChapterProgressPainter({
+    required this.chapterEnds,
+    required this.elapsed,
+    required this.activeColor,
+    required this.trackColor,
+    required this.textDirection,
+  });
+
+  final List<int> chapterEnds;
+  final int elapsed;
+  final Color activeColor;
+  final Color trackColor;
+  final TextDirection textDirection;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    if (textDirection == TextDirection.rtl) {
+      canvas.translate(size.width, 0);
+      canvas.scale(-1, 1);
+    }
+    final pixelsPerMillisecond = size.width / chapterEnds.last;
+    final progress = elapsed * pixelsPerMillisecond;
+    final gap = (size.width / chapterEnds.length / 4).clamp(0.0, 3.0);
+    final active = Paint()..color = activeColor;
+    final track = Paint()..color = trackColor;
+    final radius = Radius.circular(size.height / 2);
+    var start = 0.0;
+    for (var i = 0; i < chapterEnds.length; i++) {
+      final end = chapterEnds[i] * pixelsPerMillisecond;
+      final inset = gap.clamp(0.0, (end - start) / 2) / 2;
+      final left = start + (i == 0 ? 0 : inset);
+      final right = end - (i == chapterEnds.length - 1 ? 0 : inset);
+      final rect = RRect.fromLTRBR(left, 0, right, size.height, radius);
+      canvas.drawRRect(rect, progress >= right ? active : track);
+      if (progress > left && progress < right) {
+        canvas.save();
+        canvas.clipRect(Rect.fromLTRB(left, 0, progress, size.height));
+        canvas.drawRRect(rect, active);
+        canvas.restore();
+      }
+      start = end;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ChapterProgressPainter oldDelegate) =>
+      elapsed != oldDelegate.elapsed ||
+      activeColor != oldDelegate.activeColor ||
+      trackColor != oldDelegate.trackColor ||
+      textDirection != oldDelegate.textDirection ||
+      !listEquals(chapterEnds, oldDelegate.chapterEnds);
 }

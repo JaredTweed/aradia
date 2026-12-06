@@ -72,6 +72,7 @@ class _FavouriteSectionState extends State<FavouriteSection> {
 
   void _showDeleteConfirmation(BuildContext context, Object key) {
     showDialog(
+      useRootNavigator: false,
       context: context,
       builder: (context) {
         return AlertDialog(
