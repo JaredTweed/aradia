@@ -25,13 +25,10 @@ The F-Droid variant is built without Google Cast.
 ## 📸 App Preview
 
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Library with recently played books and downloads" width="30%">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="Expanded player with chapter separators in the whole-book timeline" width="30%">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="Chapter list with Position and Length options" width="30%">
-</p>
-
-<p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" alt="Adventure genre results with square audiobook covers" width="30%">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Library with recently played books and downloads" width="23%">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="Expanded player with chapter separators in the whole-book timeline" width="23%">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="Chapter list with Position and Length options" width="23%">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" alt="Adventure genre results with square audiobook covers" width="23%">
 </p>
 
 ---
